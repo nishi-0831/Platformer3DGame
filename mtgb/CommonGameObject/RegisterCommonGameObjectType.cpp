@@ -13,15 +13,17 @@ void mtgb::RegisterCommonGameObjectType(mtgb::IGameObjectRegistrar* _pGameObject
 		.typeName	 = ""
 	}
 	*/
-	_pGameObjectRegistrar->Register<mtgb::Box3D>(mtgb::SpawnObjectDesc { .category	  = "",
-																		 .displayName = "Box",
-																		 .tooltip	  = "ステージの地形となる箱",
-																		 .typeName	  = "Box3D",
-																		 .priority	  = 10 });
-	_pGameObjectRegistrar->Register<mtgb::SerializableGameObject>(mtgb::SpawnObjectDesc {
-		.category	 = "",
-		.displayName = "EmptyObject",
-		.tooltip	 = "コンポーネントを持たないオブジェクト",
-		.typeName	 = "SerializableGameObject",
-		.priority	 = 0 });
+	using Options = mtgb::GameObjectRegistrationOptions;
+	_pGameObjectRegistrar->Register<mtgb::Box3D>(Options { .spawnDesc { .category	 = "",
+																		.displayName = "Box",
+																		.tooltip	 = "ステージの地形となる箱",
+																		.typeName	 = "Box3D",
+																		.priority	 = 10 } });
+	_pGameObjectRegistrar->Register<mtgb::SerializableGameObject>(Options {
+		.editor { .canSpawnFromEditor = false },
+		.spawnDesc { .category	  = "",
+					 .displayName = "EmptyObject",
+					 .tooltip	  = "コンポーネントを持たないオブジェクト",
+					 .typeName	  = "SerializableGameObject",
+					 .priority	  = 0 } });
 }

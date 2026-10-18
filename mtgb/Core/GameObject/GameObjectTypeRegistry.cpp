@@ -6,10 +6,15 @@ namespace
 	/// <summary>
 	/// 指定された名前のゲームオブジェクトが存在しなかった場合のデフォルト値
 	/// </summary>
-	const mtgb::SpawnObjectDesc defaultObjDesc { .category	  = "",
-												 .displayName = "unregistered object",
-												 .tooltip	  = "",
-												 .typeName	  = DEFAULT_GAMEOBJECT_NAME };
+	const mtgb::SpawnObjectDesc DEFAULT_OBJ_DESC { .category	= "",
+												   .displayName = "unregistered object",
+												   .tooltip		= "",
+												   .typeName	= DEFAULT_GAMEOBJECT_NAME };
+	const mtgb::GameObjectRegistrationOptions DEFAULT_OBJ_OPTION {
+		.isUnique  = false,
+		.editor	   = { .canSpawnFromEditor = true, .canDuplicateFromEditor = true, .canDeleteFromEditor = true },
+		.spawnDesc = DEFAULT_OBJ_DESC
+	};
 } // namespace
 
 void mtgb::GameObjectTypeRegistry::Initialize() {}
@@ -18,23 +23,25 @@ void mtgb::GameObjectTypeRegistry::Update() {}
 
 std::string mtgb::GameObjectTypeRegistry::GetNameFromType(std::type_index _typeIndex) const
 {
-	auto itr = typeToDescIdx_.find(_typeIndex);
-	if (itr == typeToDescIdx_.end())
+	auto itr = typeToOptionsIdx_.find(_typeIndex);
+	if (itr == typeToOptionsIdx_.end())
 		return "Unknown";
-	return spawnObjectDescs_[itr->second].typeName;
+	return gameObjectRegistrationOptions_[itr->second].spawnDesc.typeName;
 }
 
-const SpawnObjectDesc& mtgb::GameObjectTypeRegistry::GetSpawnObjectDesc(std::string_view _typeName) const
+const GameObjectRegistrationOptions& mtgb::GameObjectTypeRegistry::GetGameObjectRegistrationOption(
+	std::string_view _typeName
+) const
 {
 	auto typeItr = nameToType_.find(_typeName);
 	if (typeItr == nameToType_.end())
-		return defaultObjDesc;
+		return DEFAULT_OBJ_OPTION;
 
-	auto descItr = typeToDescIdx_.find(typeItr->second);
-	if (descItr == typeToDescIdx_.end())
-		return defaultObjDesc;
+	auto descItr = typeToOptionsIdx_.find(typeItr->second);
+	if (descItr == typeToOptionsIdx_.end())
+		return DEFAULT_OBJ_OPTION;
 
-	return spawnObjectDescs_[descItr->second];
+	return gameObjectRegistrationOptions_[descItr->second];
 }
 
 std::vector<std::string> mtgb::GameObjectTypeRegistry::GetRegisteredNames() const
@@ -51,9 +58,9 @@ std::vector<std::string> mtgb::GameObjectTypeRegistry::GetRegisteredNames() cons
 	return names;
 }
 
-std::span<const SpawnObjectDesc> mtgb::GameObjectTypeRegistry::GetSpawnObjectDescs() const
+std::span<const GameObjectRegistrationOptions> mtgb::GameObjectTypeRegistry::GetGameObjectRegistrationOptions() const
 {
-	return spawnObjectDescs_;
+	return gameObjectRegistrationOptions_;
 }
 
 std::vector<size_t> mtgb::GameObjectTypeRegistry::GetObjectPriorityOrder() const

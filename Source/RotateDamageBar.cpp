@@ -137,6 +137,12 @@ void mtgb::RotateDamageBar::AddDamageObject()
 	// ダメージオブジェクト作成
 	auto pDamageObj = Instantiate<DamageObject>();
 
+	// フラグ設定
+	pDamageObj->status_.BeginEdit()
+		.Off(GameObject::Status::isInspectable)
+		.On(GameObject::Status::cannotDeleteFromEditor)
+		.On(GameObject::Status::cannotDuplicateFromEditor);
+
 	// 座標、スケール、親子関係を設定
 	pDamageObj->pTransform_->position = pTransform_->position + pTransform_->Forward() * offset;
 	pDamageObj->pTransform_->SetParent(GetEntityId());

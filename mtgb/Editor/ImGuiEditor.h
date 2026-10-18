@@ -69,6 +69,10 @@ namespace mtgb
 		/// </summary>
 		void DuplicateGameObject();
 		/// <summary>
+		/// 現在選択されているゲームオブジェクトを削除する
+		/// </summary>
+		void DeleteGameObject();
+		/// <summary>
 		/// エンティティにコンポーネントを追加する
 		/// </summary>
 		/// <param name="_componentType">追加するコンポーネントのtype_index</param>

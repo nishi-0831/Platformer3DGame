@@ -73,7 +73,7 @@ void mtgb::ImGuizmoManipulator::DrawTransformGizmo()
 				// Wi ・ (P^-1 ・ Δ ・ P)
 				XMMATRIX newWorld = XMMatrixMultiply(originalWorldMatrices_[i], pivotDelta);
 
-				DirectX::XMVECTOR scale, trans, rot;
+				DirectX::XMVECTOR scale, trans;
 				bool result = DirectX::XMMatrixDecompose(&scale, &transform.rotate.v, &trans, newWorld);
 				massert(result && "XMMatrixDecomposeに失敗 @MTImGui::DrawTransformGuizmo");
 				DirectX::XMStoreFloat3(&transform.position, trans);

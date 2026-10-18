@@ -5,7 +5,7 @@
 namespace mtgb
 {
 	/// <summary>
-	/// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®HPã‚’è¡¨ç¤ºã™ã‚‹ã‚²ãƒ¼ãƒ ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ
+	/// ƒvƒŒƒCƒ„[‚ÌHP‚ð•\Ž¦‚·‚éƒQ[ƒ€ƒIƒuƒWƒFƒNƒg
 	/// </summary>
 	class HPViewer : public GameObject
 	{

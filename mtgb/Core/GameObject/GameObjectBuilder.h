@@ -19,10 +19,6 @@ namespace mtgb
 		Quaternion rotate { Quaternion::Identity() };
 		GameObjectLayerFlag layerFlag { GameObjectLayerFlag::New().BeginEdit().OnAll().EndEdit() };
 		GameObjectTag tag { GameObjectTag::UNTAGGED };
-		bool isActive { true };
-		bool callUpdate { true };
-		bool callDraw { true };
-		// padding 10byte
 	};
 
 	// MEMO: 構造体のそのまま初期化では、順番が固定されているが、
@@ -60,21 +56,6 @@ namespace mtgb
 		GameObjectBuilder& SetScale(const Vector3& _scale)
 		{
 			desc_.scale = _scale;
-			return *this;
-		}
-		GameObjectBuilder& SetIsActive(bool _isActive)
-		{
-			desc_.isActive = _isActive;
-			return *this;
-		}
-		GameObjectBuilder& SetCallUpdate(bool _callUpdate)
-		{
-			desc_.callUpdate = _callUpdate;
-			return *this;
-		}
-		GameObjectBuilder& SetCallDraw(bool _callDraw)
-		{
-			desc_.callDraw = _callDraw;
 			return *this;
 		}
 		GameObjectBuilder& SetLayerFlag(GameObjectLayerFlag _flag)

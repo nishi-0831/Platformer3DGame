@@ -23,9 +23,9 @@ mtgb::GameObjectCreateCommand::GameObjectCreateCommand(
 	: gameObjectFactory_ { _gameObjectFactory }
 	, gameObjectClassName_ { _gameObjectClassName }
 	, entityId_ { INVALID_ENTITY }
-	// MEMO: æ„å›³çš„ã«æ‹¬å¼§()ã‚’ä½¿ã£ã¦ã„ã‚‹ã€‚
-	// æ³¢æ‹¬å¼§ã«ã‚ˆã‚‹åˆæœŸåŒ–(Uniform Initialization)ã ã¨
-	// std::initializer_listã‚’å—ã‘å–ã‚‹ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿ãŒå‘¼ã°ã‚Œã¦ã—ã¾ã„ã€jsonãŒarrayã«å¤‰æ›ã•ã‚Œã¦ã—ã¾ã†ã€‚
+	// MEMO: ˆÓ}“I‚ÉŠ‡ŒÊ()‚ğg‚Á‚Ä‚¢‚éB
+	// ”gŠ‡ŒÊ‚É‚æ‚é‰Šú‰»(Uniform Initialization)‚¾‚Æ
+	// std::initializer_list‚ğó‚¯æ‚éƒRƒ“ƒXƒgƒ‰ƒNƒ^‚ªŒÄ‚Î‚ê‚Ä‚µ‚Ü‚¢Ajson‚ªarray‚É•ÏŠ·‚³‚ê‚Ä‚µ‚Ü‚¤B
 	, json_(_json)
 {
 }
@@ -61,12 +61,16 @@ mtgb::EntityId mtgb::GameObjectCreateCommand::GetCommandTargetEntityId() const
 
 bool mtgb::GameObjectCreateCommand::TryCreateGameObject()
 {
-	GameObject* obj = createFunc_();
+	GameObject* obj	   = gameObjectFactory_.Create(gameObjectClassName_);
+	const auto& option = Game::System<GameObjectTypeRegistry>().GetGameObjectRegistrationOption(gameObjectClassName_);
 
 	if (obj == nullptr)
 		return false;
 
 	entityId_ = obj->GetEntityId();
+	obj->status_.BeginEdit()
+		.Set(GameObject::Status::cannotDeleteFromEditor, !(option.editor.canDeleteFromEditor))
+		.Set(GameObject::Status::cannotDuplicateFromEditor, !(option.editor.canDuplicateFromEditor));
 
 	if (json_.is_null() || json_.empty())
 	{

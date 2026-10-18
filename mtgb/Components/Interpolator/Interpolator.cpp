@@ -30,10 +30,16 @@ mtgb::Interpolator::Interpolator(EntityId _entityId)
 	, progress_ { 0.0f }
 {
 	// 始点、終点のゲームオブジェクト作成
-	GameObject* start	  = new GameObject();
-	GameObject* end		  = new GameObject();
-	start->isInspectable_ = false;
-	end->isInspectable_	  = false;
+	GameObject* start = new GameObject();
+	GameObject* end	  = new GameObject();
+	start->status_.BeginEdit()
+		.Off(GameObject::Status::isInspectable)
+		.On(GameObject::Status::cannotDeleteFromEditor)
+		.On(GameObject::Status::cannotDuplicateFromEditor);
+	end->status_.BeginEdit()
+		.Off(GameObject::Status::isInspectable)
+		.On(GameObject::Status::cannotDeleteFromEditor)
+		.On(GameObject::Status::cannotDuplicateFromEditor);
 	// ゲームオブジェクトをシーンに登録
 	Game::System<SceneSystem>().GetActiveScene()->RegisterGameObject(start);
 	Game::System<SceneSystem>().GetActiveScene()->RegisterGameObject(end);
@@ -78,6 +84,7 @@ Interpolator& mtgb::Interpolator::operator=(const Interpolator& _other)
 	this->dir_		  = _other.dir_;
 	this->startPos_	  = _other.startPos_;
 	this->endPos_	  = _other.endPos_;
+	this->speedName_  = _other.speedName_;
 	this->pTransform_ = _other.pTransform_;
 	return *this;
 }

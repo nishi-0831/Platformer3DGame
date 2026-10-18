@@ -190,12 +190,15 @@ namespace mtgb
 
 		ComponentT& destCom = Get(_dest);
 		ComponentT& srcCom	= Get(_src);
-
+		destCom.OnPreSave();
+		srcCom.OnPreSave();
 		destCom			  = srcCom;
 		destCom.entityId_ = _dest;
 		destCom.OnChangeEntityId();
+		destCom.OnPostRestore();
 		srcCom.entityId_ = _src;
 		srcCom.OnChangeEntityId();
+		srcCom.OnPostRestore();
 	}
 	template <typename ComponentT, typename DerivedT>
 	inline ComponentT* ComponentPool<ComponentT, DerivedT>::Reuse(size_t _index, EntityId _entityId)

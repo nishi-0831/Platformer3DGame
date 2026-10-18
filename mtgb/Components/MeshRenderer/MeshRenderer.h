@@ -82,13 +82,10 @@ namespace mtgb
 		[[MT_PROPERTY()]]
 		ShaderType shaderType;
 
-	  protected:
 		void OnPostRestore() override;
 
 	  private:
 		int frame_;
 		fbxsdk::FbxAnimStack* pAnimStack_;
 	};
-
-	using MeshRendererMemento = ComponentMemento<MeshRenderer, MeshRendererState>;
 } // namespace mtgb

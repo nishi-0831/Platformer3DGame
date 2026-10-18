@@ -2,7 +2,7 @@
 #include <mtgb.h>
 
 /// <summary>
-/// ç”»é¢ã®ãƒ•ã‚§ãƒ¼ãƒ‰ã‚¢ã‚¦ãƒˆã‚’è¡Œã†ã‚²ãƒ¼ãƒ ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ
+/// ‰æ–Ê‚ÌƒtƒF[ƒhƒAƒEƒg‚ğs‚¤ƒQ[ƒ€ƒIƒuƒWƒFƒNƒg
 /// </summary>
 class FadeOutScreen : public mtgb::GameObject
 {
@@ -12,11 +12,11 @@ class FadeOutScreen : public mtgb::GameObject
 
 	void Update() override;
 	/// <summary>
-	/// ãƒ•ã‚§ãƒ¼ãƒ‰ã‚¢ã‚¦ãƒˆã‚’é–‹å§‹ã™ã‚‹
+	/// ƒtƒF[ƒhƒAƒEƒg‚ğŠJn‚·‚é
 	/// </summary>
 	void StartFadeOut();
 	/// <summary>
-	/// ãƒ•ã‚§ãƒ¼ãƒ‰ã‚¢ã‚¦ãƒˆãŒçµ‚äº†ã—ã¦ã„ã‚‹ã‹å¦ã‹ã‚’è¿”ã™
+	/// ƒtƒF[ƒhƒAƒEƒg‚ªI—¹‚µ‚Ä‚¢‚é‚©”Û‚©‚ğ•Ô‚·
 	/// </summary>
 	/// <returns></returns>
 	bool IsFinished();
@@ -24,19 +24,19 @@ class FadeOutScreen : public mtgb::GameObject
   private:
 	ImageRenderer* pImageRenderer_;
 	/// <summary>
-	/// ä½•ç§’é–“ã‹ã‘ã¦ãƒ•ã‚§ãƒ¼ãƒ‰ã‚¢ã‚¦ãƒˆã‚’è¡Œã†ã‹ã®ç§’æ•°
+	/// ‰½•bŠÔ‚©‚¯‚ÄƒtƒF[ƒhƒAƒEƒg‚ğs‚¤‚©‚Ì•b”
 	/// </summary>
 	float duration_;
 	/// <summary>
-	/// çµŒéæ™‚é–“
+	/// Œo‰ßŠÔ
 	/// </summary>
 	float elapsed_;
 	/// <summary>
-	/// ãƒ•ã‚§ãƒ¼ãƒ‰ã‚¢ã‚¦ãƒˆãŒé–‹å§‹ã—ã¦ã„ã‚‹ã‹å¦ã‹
+	/// ƒtƒF[ƒhƒAƒEƒg‚ªŠJn‚µ‚Ä‚¢‚é‚©”Û‚©
 	/// </summary>
 	bool isStarted_;
 	/// <summary>
-	/// ãƒ•ã‚§ãƒ¼ãƒ‰ã‚¢ã‚¦ãƒˆãŒçµ‚äº†ã—ã¦ã„ã‚‹ã‹å¦ã‹
+	/// ƒtƒF[ƒhƒAƒEƒg‚ªI—¹‚µ‚Ä‚¢‚é‚©”Û‚©
 	/// </summary>
 	bool isFinished_;
 };

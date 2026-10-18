@@ -2,25 +2,19 @@
 #include "Core/SceneSystem.h"
 #include "Components/Transform/Transform.h"
 #include "Utility/MTAssert.h"
-#include "Core/EntityManager.h"
 #include "Utility/MTStringUtility.h"
 #include "Editor/MTImGui.h"
-mtgb::GameObject::GameObject(const GAME_OBJECT_DESC& _desc) :
-	name_{_desc.name},
-	status_
-	{
-		.isActive_ = _desc.isActive,
-		.callUpdate_ = _desc.callUpdate,
-		.callDraw_ = _desc.callDraw,
-		.toDestroy_ = false,  // 最初は削除しない
-	},
-	layerFlag_{ _desc.layerFlag },
-	tag_{ _desc.tag }
+mtgb::GameObject::GameObject(const GAME_OBJECT_DESC& _desc)
+	: name_ { _desc.name }
+	, layerFlag_ { _desc.layerFlag }
+	, tag_ { _desc.tag }
 {
-	entityId_					= Game::System<EntityManager>().CreateEntity();
-	isNotCalledStart_			= true;
-	isNotCalledStartOnEditMode_ = true;
-	isInspectable_				= true;
+	status_.BeginEdit()
+		.Off(Status::toDestroy)
+		.Off(Status::isCalledStart)
+		.Off(Status::isCalledStartOnEditMode)
+		.On(Status::isInspectable);
+	entityId_ = Game::System<EntityManager>().CreateEntity();
 	Transform* pTransform_ { Component<Transform>() };
 	pTransform_->position = _desc.position;
 	pTransform_->rotate	  = _desc.rotate;
@@ -28,15 +22,29 @@ mtgb::GameObject::GameObject(const GAME_OBJECT_DESC& _desc) :
 }
 
 mtgb::GameObject::GameObject()
-	: status_ { .isActive_ = true, .callUpdate_ = true, .callDraw_ = true, .toDestroy_ = false }
-	, layerFlag_ { AllLayer() }
+	: layerFlag_ { AllLayer() }
 	, tag_ { GameObjectTag::UNTAGGED }
 {
-	entityId_					= Game::System<EntityManager>().CreateEntity();
-	name_						= std::format("GameObject ({})", std::to_string(entityId_));
-	isNotCalledStart_			= true;
-	isInspectable_				= true;
-	isNotCalledStartOnEditMode_ = true;
+	status_.BeginEdit()
+		.Off(Status::toDestroy)
+		.Off(Status::isCalledStart)
+		.Off(Status::isCalledStartOnEditMode)
+		.On(Status::isInspectable);
+	entityId_ = Game::System<EntityManager>().CreateEntity();
+	name_	  = std::format("GameObject ({})", std::to_string(entityId_));
+}
+
+mtgb::GameObject::GameObject(EntityId _id)
+	: layerFlag_ { AllLayer() }
+	, tag_ { GameObjectTag::UNTAGGED }
+{
+	status_.BeginEdit()
+		.Off(Status::toDestroy)
+		.Off(Status::isCalledStart)
+		.Off(Status::isCalledStartOnEditMode)
+		.On(Status::isInspectable);
+	entityId_ = _id;
+	name_	  = std::format("GameObject ({})", std::to_string(entityId_));
 }
 
 mtgb::GameObject::GameObject(const GameObject& _other)
@@ -44,26 +52,16 @@ mtgb::GameObject::GameObject(const GameObject& _other)
 	, status_ { _other.status_ }
 	, tag_ { GameObjectTag::UNTAGGED }
 {
-	isNotCalledStart_			= true;
-	isNotCalledStartOnEditMode_ = true;
-	isInspectable_				= true;
-}
-
-mtgb::GameObject::GameObject(EntityId _id)
-	: status_ { .isActive_ = true, .callUpdate_ = true, .callDraw_ = true, .toDestroy_ = false }
-	, layerFlag_ { AllLayer() }
-	, tag_ { GameObjectTag::UNTAGGED }
-{
-	entityId_					= _id;
-	isNotCalledStart_			= true;
-	isInspectable_				= true;
-	isNotCalledStartOnEditMode_ = true;
-	name_						= std::format("GameObject ({})", std::to_string(entityId_));
+	status_.BeginEdit()
+		.Off(Status::toDestroy)
+		.Off(Status::isCalledStart)
+		.Off(Status::isCalledStartOnEditMode)
+		.On(Status::isInspectable);
 }
 
 mtgb::GameObject::~GameObject()
 {
-	massert(status_.toDestroy_ && "ゲームオブジェクトを削除するときは直接deleteを呼び出さないでください！");
+	massert(status_.Has(Status::toDestroy) && "ゲームオブジェクトを削除するときは直接deleteを呼び出さないでください！");
 }
 
 void mtgb::GameObject::ShowImGui()

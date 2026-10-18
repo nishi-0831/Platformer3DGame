@@ -48,7 +48,7 @@ void mtgb::GameScene::Update()
 		UpdateScene();
 		for (auto obj : pGameObjects_)
 		{
-			if (obj->IsNotCalledStart())
+			if (obj->IsCalledStart() == false)
 			{
 				obj->Start();
 				obj->MarkAsCalledStart();
@@ -60,7 +60,7 @@ void mtgb::GameScene::Update()
 	{
 		for (auto obj : pGameObjects_)
 		{
-			if (obj->IsNotCalledStartOnEditMode())
+			if (obj->IsCalledStartOnEditMode() == false)
 			{
 				obj->StartOnEditMode();
 				obj->MarkAsCalledStartOnEditMode();
@@ -85,6 +85,7 @@ void mtgb::GameScene::OnPreDrawGameObjects()
 
 mtgb::GameObject* mtgb::GameScene::GetGameObject(std::string_view _name) const
 {
+	// 引数と一致する名前のオブジェクトを返す
 	for (auto obj : pGameObjects_)
 	{
 		if (obj->GetName() != _name)
@@ -93,11 +94,13 @@ mtgb::GameObject* mtgb::GameScene::GetGameObject(std::string_view _name) const
 		}
 		return obj;
 	}
+	// 一致するオブジェクトがなかった
 	return nullptr;
 }
 
 mtgb::GameObject* mtgb::GameScene::GetGameObject(GameObjectTag _tag) const
 {
+	// 引数と一致するタグのオブジェクトを返す
 	for (auto obj : pGameObjects_)
 	{
 		if (obj->GetTag() == _tag)
@@ -105,6 +108,7 @@ mtgb::GameObject* mtgb::GameScene::GetGameObject(GameObjectTag _tag) const
 			return obj;
 		}
 	}
+	// 一致するオブジェクトがなかった
 	return nullptr;
 }
 
@@ -141,6 +145,7 @@ void mtgb::GameScene::GetAllGameObjects(std::list<GameObject*>* _gameObjects)
 
 mtgb::GameObject* mtgb::GameScene::GetGameObject(EntityId _entityId) const
 {
+	// 引数と一致するIDのオブジェクトを返す
 	for (auto obj : pGameObjects_)
 	{
 		if (obj->GetEntityId() != _entityId)
@@ -150,6 +155,7 @@ mtgb::GameObject* mtgb::GameScene::GetGameObject(EntityId _entityId) const
 		return obj;
 	}
 
+	// 一致するオブジェクトがなかった
 	return nullptr;
 }
 
@@ -178,10 +184,11 @@ nlohmann::json mtgb::GameScene::SerializeGameObjects() const
 		if (!obj)
 			continue;
 
+		// レジストリに登録されているクラスのみシリアライズ可能
 		GameObjectTypeRegistry& gameObjTypeRegistry = Game::System<GameObjectTypeRegistry>();
-
 		if (gameObjTypeRegistry.IsRegistered(mtgb::ExtractClassName(obj->GetName())) == false)
 			continue;
+
 		obj->OnPreSave();
 		nlohmann::json objJson = obj->Serialize();
 		j["GameObject"].push_back(objJson);
@@ -199,7 +206,6 @@ void mtgb::GameScene::DestroyMarkedGameObjects()
 			Game::RemoveEntityAllComponent((*itr)->GetEntityId());
 			SAFE_DELETE(*itr);
 			itr = pGameObjects_.erase(itr);
-			Game::System<EntityManager>().DecrementCounter();
 		}
 		else
 		{

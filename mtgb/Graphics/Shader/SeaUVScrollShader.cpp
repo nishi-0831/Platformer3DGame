@@ -55,10 +55,6 @@ void mtgb::SeaUVScrollShader::Draw(
 		return;
 	}
 	auto& timeCBuffer = itr->second;
-	TimeBuffer tb {};
-	time_ += Time::DeltaTimeF() * 0.5f;
-	tb.g_time = time_;
-	timeCBuffer.SetConstantBuffer(tb);
 	timeCBuffer.BindVS(_pCtx);
 	timeCBuffer.BindPS(_pCtx);
 	timeCBuffer.ApplyChanges(_pCtx);

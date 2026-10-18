@@ -29,6 +29,27 @@ namespace mtgb
 		// 表示順番。降順
 		int priority { 0 };
 	};
+	/// <summary>
+	/// エディタがゲームオブジェクトを操作する際の設定
+	/// </summary>
+	struct EditorObjectOptions
+	{
+		// エディタ経由で生成可能か
+		bool canSpawnFromEditor { true };
+		// 複製可能か
+		bool canDuplicateFromEditor { true };
+		// 削除可能か
+		bool canDeleteFromEditor { true };
+	};
+	/// <summary>
+	/// エディタに登録するゲームオブジェクトの設定
+	/// </summary>
+	struct GameObjectRegistrationOptions
+	{
+		bool isUnique { false };
+		EditorObjectOptions editor;
+		SpawnObjectDesc spawnDesc;
+	};
 	class GameObjectTypeRegistry : public ISystem
 	{
 	  public:
@@ -40,15 +61,15 @@ namespace mtgb
 		/// </summary>
 		/// <typeparam name="T"></typeparam>
 		/// <param name="_typeName"></param>
-		template <typename T> void Register(const SpawnObjectDesc& _objDesc)
+		template <typename T> void Register(const GameObjectRegistrationOptions& _objOption)
 		{
-			size_t size = spawnObjectDescs_.size();
-			typeToDescIdx_.emplace(typeid(T), size);
-			spawnObjectDescs_.push_back(_objDesc);
-			nameToType_.emplace(std::string(_objDesc.typeName), typeid(T));
+			size_t size = gameObjectRegistrationOptions_.size();
+			typeToOptionsIdx_.emplace(typeid(T), size);
+			gameObjectRegistrationOptions_.push_back(_objOption);
+			nameToType_.emplace(std::string(_objOption.spawnDesc.typeName), typeid(T));
 
 			// 降順で並べる
-			priorityOrder_.push_back(std::make_pair(_objDesc.priority, size));
+			priorityOrder_.push_back(std::make_pair(_objOption.spawnDesc.priority, size));
 			std::sort(priorityOrder_.begin(), priorityOrder_.end(), std::greater<std::pair<int, size_t>>());
 		}
 
@@ -63,7 +84,7 @@ namespace mtgb
 		/// </summary>
 		/// <param name="_typeName"></param>
 		/// <returns></returns>
-		const SpawnObjectDesc& GetSpawnObjectDesc(std::string_view _typeName) const;
+		const GameObjectRegistrationOptions& GetGameObjectRegistrationOption(std::string_view _typeName) const;
 		/// <summary>
 		/// 登録されている全ての型の名前を返す
 		/// </summary>
@@ -73,7 +94,7 @@ namespace mtgb
 		/// 登録されている全てのゲームオブジェクトのメタデータを返す
 		/// </summary>
 		/// <returns></returns>
-		std::span<const SpawnObjectDesc> GetSpawnObjectDescs() const;
+		std::span<const GameObjectRegistrationOptions> GetGameObjectRegistrationOptions() const;
 		/// <summary>
 		/// ゲームオブジェクトの表示順番を返す。
 		/// </summary>
@@ -99,7 +120,7 @@ namespace mtgb
 		/// <returns></returns>
 		bool IsRegistered(std::type_index _typeIndex) const
 		{
-			return typeToDescIdx_.find(_typeIndex) != typeToDescIdx_.end();
+			return typeToOptionsIdx_.find(_typeIndex) != typeToOptionsIdx_.end();
 		}
 		/// <summary>
 		/// 型が登録されているか確認
@@ -109,8 +130,8 @@ namespace mtgb
 		bool IsRegistered(std::string_view _typeName);
 
 	  private:
-		std::unordered_map<std::type_index, size_t> typeToDescIdx_;
-		std::vector<SpawnObjectDesc> spawnObjectDescs_;
+		std::unordered_map<std::type_index, size_t> typeToOptionsIdx_;
+		std::vector<GameObjectRegistrationOptions> gameObjectRegistrationOptions_;
 		std::unordered_map<std::string, std::type_index, TransparentStringHash, TransparentStringEq> nameToType_;
 		/// <summary>
 		/// ステージエディタで表示するゲームオブジェクトの順番

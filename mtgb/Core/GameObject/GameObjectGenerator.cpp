@@ -17,7 +17,7 @@ void mtgb::GameObjectGenerator::Initialize()
 		pInstance_ = new GameObjectGenerator();
 	}
 
-	// ã‚²ãƒ¼ãƒ ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã®ä½œæˆé–¢æ•°ã€åå‰ã‚’ç™»éŒ²
+	// ƒQ[ƒ€ƒIƒuƒWƒFƒNƒg‚Ìì¬ŠÖ”A–¼‘O‚ğ“o˜^
 	mtgb::RegisterCommonGameObjectType(&pInstance_->gameObjFactory_);
 	mtgb::RegisterGameObjectType(&pInstance_->gameObjFactory_);
 }
@@ -31,14 +31,14 @@ void mtgb::GameObjectGenerator::GenerateFromJson(const nlohmann::json& _json)
 	for (nlohmann::json::iterator itr = gameObjs.begin(); itr != gameObjs.end(); itr++)
 	{
 		nlohmann::json j = (*itr);
-		// å‹åã‚’å–å¾—
+		// Œ^–¼‚ğæ“¾
 		std::string classType = j["classType"].get<std::string>();
 
 		GameObjectCreateCommand* cmd = new GameObjectCreateCommand(GetInstance()->gameObjFactory_, classType, j);
 
-		// ã‚³ãƒãƒ³ãƒ‰ã‚’æ¸¡ã™
+		// ƒRƒ}ƒ“ƒh‚ğ“n‚·
 		cmdHitoryManager.ExecuteCommand(cmd);
-		// ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã®ãƒ‡ã‚·ãƒªã‚¢ãƒ©ã‚¤ã‚º
+		// ƒRƒ“ƒ|[ƒlƒ“ƒg‚ÌƒfƒVƒŠƒAƒ‰ƒCƒY
 		Game::DeserializeComponents(cmd->GetCommandTargetEntityId(), j);
 	}
 	cmdHitoryManager.EndGroupCommand();
@@ -54,14 +54,14 @@ void mtgb::GameObjectGenerator::Generate(std::string_view _gameObjName)
 
 void mtgb::GameObjectGenerator::Duplicate(std::span<EntityId> _srcEntityIds)
 {
-	// è¤‡è£½ã‚³ãƒãƒ³ãƒ‰ã‚’ä½œæˆã€å®Ÿè¡Œ
+	// •¡»ƒRƒ}ƒ“ƒh‚ğì¬AÀs
 	DuplicateGameObjectCommand* cmd = new DuplicateGameObjectCommand(_srcEntityIds, GetInstance()->gameObjFactory_);
 	Game::System<CommandHistoryManager>().ExecuteCommand(cmd);
 }
 
 void mtgb::GameObjectGenerator::Delete(std::span<EntityId> _entityIds)
 {
-	// å‰Šé™¤ã‚³ãƒãƒ³ãƒ‰ã‚’ä½œæˆã€å®Ÿè¡Œ
+	// íœƒRƒ}ƒ“ƒh‚ğì¬AÀs
 	DeleteGameObjectCommand* cmd = new DeleteGameObjectCommand(_entityIds, GetInstance()->gameObjFactory_);
 	Game::System<CommandHistoryManager>().ExecuteCommand(cmd);
 }

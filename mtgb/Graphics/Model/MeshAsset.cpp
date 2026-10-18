@@ -122,9 +122,9 @@ void LoadSkelton(mtgb::MeshAsset* _asset)
 		_asset->ppCluster[i]->GetTransformLinkMatrix(matrix);
 
 		DirectX::XMFLOAT4X4 pose {};
-		for (size_t x = 0; x < 4; x++)
+		for (int x = 0; x < 4; x++)
 		{
-			for (size_t y = 0; y < 4; y++)
+			for (int y = 0; y < 4; y++)
 			{
 				pose(x, y) = static_cast<float>(matrix.Get(x, y));
 			}
@@ -244,7 +244,7 @@ void LoadVertex(mtgb::MeshAsset* _asset)
 		}
 		else if (mappingMode == FbxLayerElement::eByPolygonVertex)
 		{
-			int polyIdxCounter = 0;
+			uint32_t polyIdxCounter = 0;
 			for (int polyIdx = 0; polyIdx < polyCount; polyIdx++)
 			{
 				int polySize = _asset->pFbxMesh->GetPolygonSize(polyIdx);

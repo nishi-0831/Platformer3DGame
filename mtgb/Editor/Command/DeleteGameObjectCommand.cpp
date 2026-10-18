@@ -9,51 +9,51 @@ mtgb::DeleteGameObjectCommand::DeleteGameObjectCommand(
 )
 	: gameObjectFactory_ { _gameObjectFactory }
 {
-	// ã‚²ãƒ¼ãƒ ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã”ã¨ã«ã‚¹ãƒŠãƒƒãƒ—ã‚·ãƒ§ãƒƒãƒˆã‚’ä½œæˆã™ã‚‹
+	// ƒQ[ƒ€ƒIƒuƒWƒFƒNƒg‚²‚Æ‚ÉƒXƒiƒbƒvƒVƒ‡ƒbƒg‚ğì¬‚·‚é
 	for (EntityId id : _entityIds)
 	{
-		// IDã«è©²å½“ã™ã‚‹GameObjectå–å¾—
+		// ID‚ÉŠY“–‚·‚éGameObjectæ“¾
 		GameObject* pGameObj = Game::System<SceneSystem>().GetActiveScene()->GetGameObject(id);
 		if (pGameObj == nullptr)
 			continue;
 
-		// Undo/Redoã«ä½¿ã†ã‚¹ãƒŠãƒƒãƒ—ã‚·ãƒ§ãƒƒãƒˆä½œæˆ
+		// Undo/Redo‚Ég‚¤ƒXƒiƒbƒvƒVƒ‡ƒbƒgì¬
 		GameObjectSnapshot snapshot { .entityId		  = id,
 									  .name			  = pGameObj->GetName(),
 									  .typeName		  = pGameObj->GetClassTypeName(),
 									  .propertiesJson = pGameObj->SerializeProperties() };
 
-		// EntityIdã«å‰²ã‚Šå½“ã¦ã‚‰ã‚Œã¦ã„ã‚‹ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆãƒ—ãƒ¼ãƒ«ã‚’å–å¾—
+		// EntityId‚ÉŠ„‚è“–‚Ä‚ç‚ê‚Ä‚¢‚éƒRƒ“ƒ|[ƒlƒ“ƒgƒv[ƒ‹‚ğæ“¾
 		std::optional<std::vector<std::type_index>> cpTypes =
 			Game::System<ComponentRegistry>().GetComponentPoolTypes(id);
 		if (cpTypes.has_value() == false)
 			return;
 
-		// ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã”ã¨ã®ãƒ¡ãƒ¡ãƒ³ãƒˆã‚’ä½œæˆ
+		// ƒRƒ“ƒ|[ƒlƒ“ƒg‚²‚Æ‚Ìƒƒƒ“ƒg‚ğì¬
 		for (std::type_index cpType : cpTypes.value())
 		{
-			// ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆãƒ—ãƒ¼ãƒ«ã®ã‚¤ãƒ³ã‚¿ãƒ¼ãƒ•ã‚§ãƒ¼ã‚¹å–å¾—
+			// ƒRƒ“ƒ|[ƒlƒ“ƒgƒv[ƒ‹‚ÌƒCƒ“ƒ^[ƒtƒF[ƒXæ“¾
 			IComponentPool* pComponentPool = Game::GetCP(cpType);
 			if (pComponentPool == nullptr)
 				continue;
 
-			// ãƒ¡ãƒ¡ãƒ³ãƒˆã‚’ä½œæˆ
+			// ƒƒƒ“ƒg‚ğì¬
 			IComponentMemento* pMemento = pComponentPool->SaveToMemento(id);
 			if (pMemento == nullptr)
 				continue;
 
-			// ä½œæˆã—ãŸãƒ¡ãƒ¡ãƒ³ãƒˆã‚’æ ¼ç´
+			// ì¬‚µ‚½ƒƒƒ“ƒg‚ğŠi”[
 			snapshot.mementos.push_back(pMemento);
 		}
 
-		// ä½œæˆã—ãŸã‚¹ãƒŠãƒƒãƒ—ã‚·ãƒ§ãƒƒãƒˆã‚’æ ¼ç´
+		// ì¬‚µ‚½ƒXƒiƒbƒvƒVƒ‡ƒbƒg‚ğŠi”[
 		snapshots_.push_back(snapshot);
 	}
 }
 
 mtgb::DeleteGameObjectCommand::~DeleteGameObjectCommand()
 {
-	// ãƒ¡ãƒ¡ãƒ³ãƒˆã‚’ç ´æ£„
+	// ƒƒƒ“ƒg‚ğ”jŠü
 	for (auto& snapshot : snapshots_)
 	{
 		for (IComponentMemento* memento : snapshot.mementos)
@@ -65,7 +65,7 @@ mtgb::DeleteGameObjectCommand::~DeleteGameObjectCommand()
 
 void mtgb::DeleteGameObjectCommand::Execute()
 {
-	// ã‚²ãƒ¼ãƒ ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã®ç ´æ£„ç”³è«‹
+	// ƒQ[ƒ€ƒIƒuƒWƒFƒNƒg‚Ì”jŠü\¿
 	for (const auto& snapshot : snapshots_)
 	{
 		Game::System<SceneSystem>().GetActiveScene()->MarkGameObjectPendingDestroy(snapshot.entityId);
@@ -74,19 +74,19 @@ void mtgb::DeleteGameObjectCommand::Execute()
 
 void mtgb::DeleteGameObjectCommand::Undo()
 {
-	// ã‚²ãƒ¼ãƒ ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’å†ç”Ÿæˆã—ã¦ã€ãƒ‡ãƒ¼ã‚¿ã‚’å¾©å…ƒ
+	// ƒQ[ƒ€ƒIƒuƒWƒFƒNƒg‚ğÄ¶¬‚µ‚ÄAƒf[ƒ^‚ğ•œŒ³
 	for (const auto& snapshot : snapshots_)
 	{
-		// å‰Šé™¤å‰ã®IDã‚’æŒ‡å®šã—ã¦ç”Ÿæˆ
+		// íœ‘O‚ÌID‚ğw’è‚µ‚Ä¶¬
 		GameObject* pGameObj = gameObjectFactory_.CreateWithEntityId(snapshot.typeName, snapshot.entityId);
 
-		// ç”Ÿæˆã«å¤±æ•—ã—ã¦ã„ãŸå ´åˆ
+		// ¶¬‚É¸”s‚µ‚Ä‚¢‚½ê‡
 		if (pGameObj == nullptr)
 			continue;
-		// åå‰ã€ã‚²ãƒ¼ãƒ ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆæ´¾ç”Ÿã‚¯ãƒ©ã‚¹ã®ãƒ¡ãƒ³ãƒå¤‰æ•°å¾©å…ƒ
+		// –¼‘OAƒQ[ƒ€ƒIƒuƒWƒFƒNƒg”h¶ƒNƒ‰ƒX‚Ìƒƒ“ƒo•Ï”•œŒ³
 		pGameObj->SetName(snapshot.name);
 		pGameObj->DeserializeProperties(snapshot.propertiesJson);
-		// ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã®å¾©å…ƒ
+		// ƒRƒ“ƒ|[ƒlƒ“ƒg‚Ì•œŒ³
 		for (IComponentMemento* pMemento : snapshot.mementos)
 		{
 			Game::GetComponentFactory().AddComponentFromMemento(*pMemento);

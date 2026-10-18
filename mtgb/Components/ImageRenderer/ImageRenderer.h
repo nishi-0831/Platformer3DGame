@@ -54,7 +54,6 @@ namespace mtgb
 		GameObjectLayerFlag layer_;
 		Color color_;
 
-	  protected:
 		void OnPostRestore() override;
 	};
 } // namespace mtgb

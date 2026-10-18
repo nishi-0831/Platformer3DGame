@@ -142,8 +142,12 @@ void mtgb::CircularSaw::CreateSaw()
 	pTransform_->Compute();
 
 	// ノコギリを作成
-	pSaw_					= Instantiate<Saw>();
-	pSaw_->isInspectable_	= false;
+	pSaw_ = Instantiate<Saw>();
+	pSaw_->status_.BeginEdit()
+		.Off(GameObject::Status::isInspectable)
+		.On(GameObject::Status::cannotDeleteFromEditor)
+		.On(GameObject::Status::cannotDuplicateFromEditor);
+
 	Transform& sawTransform = Transform::Get(pSaw_->GetEntityId());
 	// ノコギリをオフセット分ずらして配置
 	float sawOffset		  = static_cast<float>(sawOffsetSpinBox_.GetNumber());
@@ -154,7 +158,10 @@ void mtgb::CircularSaw::CreateSaw()
 	// 支柱を作成
 	GameObject* pPillerObject = new GameObject();
 	Game::System<SceneSystem>().GetActiveScene()->RegisterGameObject(pPillerObject);
-	pPillerObject->isInspectable_	   = false;
+	pPillerObject->status_.BeginEdit()
+		.Off(GameObject::Status::isInspectable)
+		.On(GameObject::Status::cannotDeleteFromEditor)
+		.On(GameObject::Status::cannotDuplicateFromEditor);
 	EntityId pillerId				   = pPillerObject->GetEntityId();
 	pPillarMeshRenderer_			   = &(MeshRenderer::Get(pillerId));
 	pPillarMeshRenderer_->meshFileName = "Model/SawPillar.fbx";

@@ -44,6 +44,13 @@ namespace mtbit
 			/// <returns>続けて関数を呼び出せる</returns>
 			BitFlagEditor& Off(EnumStructT _e);
 			/// <summary>
+			/// 指定のフラグに指定の値をセット
+			/// </summary>
+			/// <param name="_e">スコープ付き列挙型</param>
+			/// <param name="_val">trueならオン、falseならオフ</param>
+			/// <returns>続けて関数を呼び出せる</returns>
+			BitFlagEditor& Set(EnumStructT _e, bool _val);
+			/// <summary>
 			/// 指定のフラグを追加する
 			/// </summary>
 			/// <param name="_other">スコープ付き列挙型</param>
@@ -215,6 +222,16 @@ inline typename mtbit::BitFlag<EnumStructT>::BitFlagEditor& mtbit::BitFlag<EnumS
 )
 {
 	bitFlag_.value_.reset(static_cast<size_t>(_e));
+	return *this;
+}
+
+template <typename EnumStructT>
+inline typename mtbit::BitFlag<EnumStructT>::BitFlagEditor& mtbit::BitFlag<EnumStructT>::BitFlagEditor::Set(
+	EnumStructT _e,
+	bool _val
+)
+{
+	bitFlag_.value_.set(static_cast<size_t>(_e), _val);
 	return *this;
 }
 

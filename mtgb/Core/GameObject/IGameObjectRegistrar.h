@@ -14,16 +14,16 @@ namespace mtgb
 	  public:
 		virtual ~IGameObjectRegistrar() = default;
 
-		template <typename T> void Register(const SpawnObjectDesc& _desc, bool _isUnique = false)
+		template <typename T> void Register(const GameObjectRegistrationOptions& _option)
 		{
-			Game::System<GameObjectTypeRegistry>().Register<T>(_desc);
+			Game::System<GameObjectTypeRegistry>().Register<T>(_option);
 			RegisterFactory(
-				_desc.typeName,
+				_option.spawnDesc.typeName,
 				[](EntityId _id) -> GameObject*
 				{
 					return GameObject::InstantiateWithEntityId<T>(_id);
 				},
-				_isUnique
+				_option.isUnique
 			);
 		}
 

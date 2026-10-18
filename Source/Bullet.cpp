@@ -13,7 +13,7 @@ Bullet::Bullet(EntityId _id, EntityId _gunnerId)
 	pMeshRenderer_->SetMesh(Fbx::Load(pMeshRenderer_->meshFileName));
 	pMeshRenderer_->shaderType = ShaderType::FBX_PARTS;
 
-	// æŒ‡å®šã—ãŸç§’æ•°å¾Œã«ç ´æ£„
+	// Žw’è‚µ‚½•b”Œã‚É”jŠü
 	despawnTimerHandle_ = Timer::AddAram(
 		despawnTime_,
 		[this]()
@@ -42,11 +42,11 @@ void Bullet::OnHit(IActor* _pOther)
 	if (_pOther == nullptr)
 		return;
 
-	// è‡ªåˆ†ã‚’å°„å‡ºã—ãŸã‚¬ãƒ³ãƒŠãƒ¼ã«ã¯ãƒ€ãƒ¡ãƒ¼ã‚¸ã‚’ä¸Žãˆãªã„
+	// Ž©•ª‚ðŽËo‚µ‚½ƒKƒ“ƒi[‚É‚Íƒ_ƒ[ƒW‚ð—^‚¦‚È‚¢
 	if (_pOther->GetId() == gunnerId_)
 		return;
 
-	// æŽ¥è§¦ã—ãŸã‚¢ã‚¯ã‚¿ãƒ¼ã«ãƒ€ãƒ¡ãƒ¼ã‚¸ã‚’ä¸Žãˆã¦ã€è‡ªåˆ†ã‚’ç ´æ£„
+	// ÚG‚µ‚½ƒAƒNƒ^[‚Éƒ_ƒ[ƒW‚ð—^‚¦‚ÄAŽ©•ª‚ð”jŠü
 	_pOther->TakeDamage(takeDamageAmount_);
 	DestroyMe();
 	Timer::Remove(despawnTimerHandle_);

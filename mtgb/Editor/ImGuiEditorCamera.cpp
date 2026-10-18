@@ -237,12 +237,13 @@ void mtgb::ImGuiEditorCamera::Update()
 void mtgb::ImGuiEditorCamera::CreateCamera()
 {
 	// カメラに使うGameObject作成
-	GameObject* pCamera		= new GameObject(GameObjectBuilder()
+	GameObject* pCamera = new GameObject(GameObjectBuilder()
 											 .SetPosition(INIT_POS)
 											 .SetRotate(Quaternion::Euler(INIT_ANGLE))
 											 .SetName("EditorCamera")
 											 .Build());
-	pCamera->isInspectable_ = false;
+	pCamera->status_.BeginEdit().Off(GameObject::Status::isInspectable);
+
 	// シーンに登録
 	Game::System<SceneSystem>().GetActiveScene()->RegisterGameObject(pCamera);
 

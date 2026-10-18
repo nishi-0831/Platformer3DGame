@@ -8,6 +8,8 @@
 #include "Core/Component/IComponentMemento.h"
 #include "Core/EntityManager.h"
 
+#include <nlohmann/json.hpp>
+#include <utility>
 namespace mtgb
 {
 	class SceneSystem;
@@ -38,7 +40,7 @@ namespace mtgb
 		virtual nlohmann::json SerializeProperties() const;
 		virtual void DeserializeProperties(const nlohmann::json& _json);
 		/// <summary>
-		/// åå‰ã‚’è¨­å®šã™ã‚‹
+		/// –¼‘O‚ğİ’è‚·‚é
 		/// </summary>
 		/// <param name="_name"></param>
 		void SetName(const std::string& _name)
@@ -47,22 +49,24 @@ namespace mtgb
 		}
 
 		/// <summary>
-		/// ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã‚’å–å¾—/è¿½åŠ 
+		/// ƒRƒ“ƒ|[ƒlƒ“ƒg‚ğæ“¾/’Ç‰Á
 		/// </summary>
-		/// <typeparam name="ComponentT">ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã®å‹</typeparam>
-		/// <returns>ã‚³ãƒ³ãƒãƒ¼ãƒãƒ³ãƒˆã®ãƒã‚¤ãƒ³ã‚¿</returns>
+		/// <typeparam name="ComponentT">ƒRƒ“ƒ|[ƒlƒ“ƒg‚ÌŒ^</typeparam>
+		/// <returns>ƒRƒ“ƒ|[ƒlƒ“ƒg‚Ìƒ|ƒCƒ“ƒ^</returns>
 		template <class ComponentT, typename... Args> ComponentT* Component(Args&&... _args);
 
 		/// <summary>
-		/// ã‚²ãƒ¼ãƒ ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹ã™ã‚‹
+		/// ƒQ[ƒ€ƒIƒuƒWƒFƒNƒg‚ğƒCƒ“ƒXƒ^ƒ“ƒX‚·‚é
 		/// </summary>
-		/// <typeparam name="GameObjectT">ã‚²ãƒ¼ãƒ ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã®å‹</typeparam>
-		/// <typeparam name="...Args">ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿å¯å¤‰é•·å¼•æ•°å‹</typeparam>
-		/// <param name="..._args">ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿å¯å¤‰é•·å¼•æ•°</param>
-		/// <returns>ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹ã•ã‚ŒãŸã‚²ãƒ¼ãƒ ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã®ãƒã‚¤ãƒ³ã‚¿</returns>
-		template <class GameObjectT, typename... Args> static GameObjectT* Instantiate(Args... _args);
+		/// <typeparam name="GameObjectT">ƒQ[ƒ€ƒIƒuƒWƒFƒNƒg‚ÌŒ^</typeparam>
+		/// <typeparam name="...Args">ƒRƒ“ƒXƒgƒ‰ƒNƒ^‰Â•Ï’·ˆø”Œ^</typeparam>
+		/// <param name="..._args">ƒRƒ“ƒXƒgƒ‰ƒNƒ^‰Â•Ï’·ˆø”</param>
+		/// <returns>ƒCƒ“ƒXƒ^ƒ“ƒX‚³‚ê‚½ƒQ[ƒ€ƒIƒuƒWƒFƒNƒg‚Ìƒ|ƒCƒ“ƒ^</returns>
+		template <class GameObjectT, typename... Args> static GameObjectT* Instantiate(Args&&... _args);
+		template <class GameObjectT, typename... Args>
+		static GameObjectT* InstantiateWithEntityId(EntityId _id, Args&&... _args);
 		/// <summary>
-		/// ã‚²ãƒ¼ãƒ ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆãŒæ‰€å±ã™ã‚‹ã‚·ãƒ¼ãƒ³ã‚’æŒ‡å®šã•ã‚ŒãŸå‹ã§å–å¾—ã™ã‚‹
+		/// ƒQ[ƒ€ƒIƒuƒWƒFƒNƒg‚ªŠ‘®‚·‚éƒV[ƒ“‚ğw’è‚³‚ê‚½Œ^‚Åæ“¾‚·‚é
 		/// </summary>
 		/// <typeparam name="GameSceneT"></typeparam>
 		/// <returns></returns>
@@ -73,49 +77,49 @@ namespace mtgb
 		template <typename T> static void FindGameObjects(std::vector<T*>* _pFoundGameObjects);
 
 		/// <summary>
-		/// æŒ‡å®šã•ã‚ŒãŸã‚¿ã‚°ã«ä¸€è‡´ã™ã‚‹ã‚²ãƒ¼ãƒ ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’è¿”ã™
+		/// w’è‚³‚ê‚½ƒ^ƒO‚Éˆê’v‚·‚éƒQ[ƒ€ƒIƒuƒWƒFƒNƒg‚ğ•Ô‚·
 		/// </summary>
 		/// <param name="_tag"></param>
-		/// <returns>ä¸€ç•ªæœ€åˆã«ä¸€è‡´ã—ãŸã‚²ãƒ¼ãƒ ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’è¿”ã™ã€‚å­˜åœ¨ã—ãªã„å ´åˆã¯nullptr</returns>
+		/// <returns>ˆê”ÔÅ‰‚Éˆê’v‚µ‚½ƒQ[ƒ€ƒIƒuƒWƒFƒNƒg‚ğ•Ô‚·B‘¶İ‚µ‚È‚¢ê‡‚Ínullptr</returns>
 		static GameObject* FindGameObject(GameObjectTag _tag);
 		/// <summary>
-		/// æŒ‡å®šã•ã‚ŒãŸã‚¿ã‚°ã«ä¸€è‡´ã™ã‚‹ã‚²ãƒ¼ãƒ ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’å–å¾—
+		/// w’è‚³‚ê‚½ƒ^ƒO‚Éˆê’v‚·‚éƒQ[ƒ€ƒIƒuƒWƒFƒNƒg‚ğæ“¾
 		/// </summary>
 		/// <param name="_tag"></param>
 		/// <param name="_pFoundGameObjects"></param>
 		static void FindGameObjects(GameObjectTag _tag, std::vector<GameObject*>* _pFoundGameObjects);
 		/// <summary>
-		/// æŒ‡å®šã•ã‚ŒãŸåå‰ã«ä¸€è‡´ã™ã‚‹ã‚²ãƒ¼ãƒ ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’è¿”ã™
+		/// w’è‚³‚ê‚½–¼‘O‚Éˆê’v‚·‚éƒQ[ƒ€ƒIƒuƒWƒFƒNƒg‚ğ•Ô‚·
 		/// </summary>
 		/// <param name="_name"></param>
-		/// <returns>ä¸€ç•ªæœ€åˆã«ä¸€è‡´ã—ãŸã‚²ãƒ¼ãƒ ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’è¿”ã™ã€‚å­˜åœ¨ã—ãªã„å ´åˆã¯nullptr</returns>
+		/// <returns>ˆê”ÔÅ‰‚Éˆê’v‚µ‚½ƒQ[ƒ€ƒIƒuƒWƒFƒNƒg‚ğ•Ô‚·B‘¶İ‚µ‚È‚¢ê‡‚Ínullptr</returns>
 		static GameObject* FindGameObject(std::string_view _name);
 		/// <summary>
-		/// æŒ‡å®šã•ã‚ŒãŸåå‰ã«ä¸€è‡´ã™ã‚‹ã‚²ãƒ¼ãƒ ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’å–å¾—
+		/// w’è‚³‚ê‚½–¼‘O‚Éˆê’v‚·‚éƒQ[ƒ€ƒIƒuƒWƒFƒNƒg‚ğæ“¾
 		/// </summary>
 		/// <param name="_name"></param>
 		static void FindGameObjects(std::string_view _name, std::vector<GameObject*>* _pFoundGameObjects);
 		/// <summary>
-		/// æŒ‡å®šã•ã‚ŒãŸEntityIdã«ä¸€è‡´ã™ã‚‹ã‚²ãƒ¼ãƒ ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’è¿”ã™
+		/// w’è‚³‚ê‚½EntityId‚Éˆê’v‚·‚éƒQ[ƒ€ƒIƒuƒWƒFƒNƒg‚ğ•Ô‚·
 		/// </summary>
 		/// <param name="_entityId"></param>
 		/// <returns></returns>
 		static GameObject* FindGameObject(EntityId _entityId);
 
 		/// <summary>
-		/// ã“ã®ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’å‰Šé™¤ã™ã‚‹
+		/// ‚±‚ÌƒIƒuƒWƒFƒNƒg‚ğíœ‚·‚é
 		/// </summary>
 		inline void DestroyMe()
 		{
-			status_.toDestroy_ = TRUE;
+			status_.BeginEdit().On(Status::toDestroy);
 		}
 		/// <summary>
-		/// ã“ã®ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã¯å‰Šé™¤äºˆå®šã‹
+		/// ‚±‚ÌƒIƒuƒWƒFƒNƒg‚Ííœ—\’è‚©
 		/// </summary>
-		/// <returns>å‰Šé™¤äºˆå®š true / false</returns>
+		/// <returns>íœ—\’è true / false</returns>
 		inline bool IsToDestroy() const
 		{
-			return status_.toDestroy_;
+			return status_.Has(Status::toDestroy);
 		}
 
 		std::string GetName() const
@@ -123,21 +127,21 @@ namespace mtgb
 			return name_;
 		}
 		/// <summary>
-		/// å‹åã‚’è¿”ã™
+		/// Œ^–¼‚ğ•Ô‚·
 		/// </summary>
 		/// <returns></returns>
 		std::string GetClassTypeName() const;
 		/// <summary>
-		/// ãƒ¬ã‚¤ãƒ¤ãƒ¼ãƒ•ãƒ©ã‚°ã‚’å–å¾—
+		/// ƒŒƒCƒ„[ƒtƒ‰ƒO‚ğæ“¾
 		/// </summary>
-		/// <returns>ãƒ¬ã‚¤ãƒ¤ãƒ¼ãƒ•ãƒ©ã‚°ã‚’å–å¾—ã™ã‚‹</returns>
+		/// <returns>ƒŒƒCƒ„[ƒtƒ‰ƒO‚ğæ“¾‚·‚é</returns>
 		GameObjectLayerFlag GetLayerFlag() const
 		{
 			return layerFlag_;
 		}
 
 		/// <summary>
-		/// ã‚¿ã‚°ã‚’å–å¾—
+		/// ƒ^ƒO‚ğæ“¾
 		/// </summary>
 		/// <returns></returns>
 		GameObjectTag GetTag() const
@@ -145,52 +149,52 @@ namespace mtgb
 			return tag_;
 		}
 		/// <summary>
-		/// Starté–¢æ•°ãŒå‘¼ã°ã‚ŒãŸã‹å¦ã‹
+		/// StartŠÖ”‚ªŒÄ‚Î‚ê‚½‚©”Û‚©
 		/// </summary>
 		/// <returns></returns>
-		inline bool IsNotCalledStart() const
+		inline bool IsCalledStart() const
 		{
-			return isNotCalledStart_;
+			return status_.Has(Status::isCalledStart);
 		}
 		/// <summary>
-		/// Starté–¢æ•°ãŒå‘¼ã°ã‚ŒãŸãƒ•ãƒ©ã‚°ã‚’ã‚ªãƒ³ã«ã™ã‚‹
+		/// StartŠÖ”‚ªŒÄ‚Î‚ê‚½ƒtƒ‰ƒO‚ğƒIƒ“‚É‚·‚é
 		/// </summary>
 		inline void MarkAsCalledStart()
 		{
-			isNotCalledStart_ = false;
+			status_.BeginEdit().On(Status::isCalledStart);
 		}
 		/// <summary>
-		/// StartOnEditModeé–¢æ•°ãŒå‘¼ã°ã‚ŒãŸã‹å¦ã‹
+		/// StartOnEditModeŠÖ”‚ªŒÄ‚Î‚ê‚½‚©”Û‚©
 		/// </summary>
 		/// <returns></returns>
-		inline bool IsNotCalledStartOnEditMode() const
+		inline bool IsCalledStartOnEditMode() const
 		{
-			return isNotCalledStartOnEditMode_;
+			return status_.Has(Status::isCalledStartOnEditMode);
 		}
 		/// <summary>
-		/// StartOnEditModeé–¢æ•°ãŒå‘¼ã°ã‚ŒãŸãƒ•ãƒ©ã‚°ã‚’ã‚ªãƒ³ã«ã™ã‚‹
+		/// StartOnEditModeŠÖ”‚ªŒÄ‚Î‚ê‚½ƒtƒ‰ƒO‚ğƒIƒ“‚É‚·‚é
 		/// </summary>
 		inline void MarkAsCalledStartOnEditMode()
 		{
-			isNotCalledStartOnEditMode_ = false;
+			status_.BeginEdit().On(Status::isCalledStartOnEditMode);
 		}
-		struct Status
-		{
-			uint8_t isActive_ : 1;
-			uint8_t callUpdate_ : 1;
-			uint8_t callDraw_ : 1;
-			uint8_t toDestroy_ : 1; // å‰Šé™¤äºˆå®šã‹
-		};
 
-		bool isInspectable_; // ImGuiã®ã‚¤ãƒ³ã‚¹ãƒšã‚¯ã‚¿ãƒ¼ã«è¡¨ç¤ºå¯èƒ½ã‹
+		enum struct Status : uint8_t
+		{
+			toDestroy,
+			isCalledStart,			 // StartŠÖ”‚ªŒÄ‚Ño‚³‚ê‚½‚©
+			isCalledStartOnEditMode, // StartOnEditModeŠÖ”‚ªŒÄ‚Ño‚³‚ê‚½‚©
+			isInspectable,			 // ImGui‚ÌƒCƒ“ƒXƒyƒNƒ^[‚É•\¦‰Â”\‚©
+			cannotDeleteFromEditor,
+			cannotDuplicateFromEditor,
+		};
+		bool isInspectable_;
+		mtbit::BitFlag<Status> status_;
+
 	  protected:
 		std::string name_;
-
-		Status status_;
-		GameObjectLayerFlag layerFlag_;	  // ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®ãƒ•ãƒ©ã‚°
-		GameObjectTag tag_;				  // ã‚²ãƒ¼ãƒ ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã®ã‚¿ã‚°
-		bool isNotCalledStart_;			  // Starté–¢æ•°ãŒå‘¼ã³å‡ºã•ã‚ŒãŸã‹
-		bool isNotCalledStartOnEditMode_; // StartOnEditModeé–¢æ•°ãŒå‘¼ã³å‡ºã•ã‚ŒãŸã‹
+		GameObjectLayerFlag layerFlag_; // ƒŒƒCƒ„[‚Ìƒtƒ‰ƒO
+		GameObjectTag tag_;				// ƒQ[ƒ€ƒIƒuƒWƒFƒNƒg‚Ìƒ^ƒO
 	};
 
 	template <class ComponentT, typename... Args> inline ComponentT* GameObject::Component(Args&&... _args)
@@ -213,18 +217,18 @@ namespace mtgb
 	template <typename GameSceneT> inline GameSceneT& GameObject::GetScene()
 	{
 		GameSceneT* pActiveScene { static_cast<GameSceneT*>(Game::System<SceneSystem>().GetActiveScene()) };
-		massert(pActiveScene != nullptr && "ã‚¢ã‚¯ãƒ†ã‚£ãƒ–ã‚·ãƒ¼ãƒ³ã®å–å¾—ã«å¤±æ•— @GameObject::GetScene");
+		massert(pActiveScene != nullptr && "ƒAƒNƒeƒBƒuƒV[ƒ“‚Ìæ“¾‚É¸”s @GameObject::GetScene");
 
 		return *pActiveScene;
 	}
 	template <typename T> inline T* GameObject::FindGameObject()
 	{
-		// templateã‚­ãƒ¼ãƒ¯ãƒ¼ãƒ‰ã‚’ä»˜ã‘ãªã„ã¨<T>ã®<ãŒå°ãªã‚Šã¨åŒºåˆ¥ãŒã¤ã‹ãªã„?
+		// templateƒL[ƒ[ƒh‚ğ•t‚¯‚È‚¢‚Æ<T>‚Ì<‚ª¬‚È‚è‚Æ‹æ•Ê‚ª‚Â‚©‚È‚¢?
 		return mtgb::Game::System<SceneSystem>().GetActiveScene()->template GetGameObject<T>();
 	}
 	template <typename T> inline void GameObject::FindGameObjects(std::vector<T*>* _pFoundGameObjects)
 	{
-		// templateã‚­ãƒ¼ãƒ¯ãƒ¼ãƒ‰ã‚’ä»˜ã‘ãªã„ã¨<T>ã®<ãŒå°ãªã‚Šã¨åŒºåˆ¥ãŒã¤ã‹ãªã„?
+		// templateƒL[ƒ[ƒh‚ğ•t‚¯‚È‚¢‚Æ<T>‚Ì<‚ª¬‚È‚è‚Æ‹æ•Ê‚ª‚Â‚©‚È‚¢?
 		mtgb::Game::System<SceneSystem>().GetActiveScene()->template GetGameObjects<T>(_pFoundGameObjects);
 	}
 } // namespace mtgb

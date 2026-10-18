@@ -3,6 +3,7 @@
 #include <list>
 #include "nlohmann/json.hpp"
 #include "Handlers.h"
+#include "Core/EntityManager.h"
 #include <string>
 #include <vector>
 #include <type_traits>
@@ -19,7 +20,9 @@ namespace mtgb
 		GameScene();
 		virtual ~GameScene();
 
-		template <class GameObjectT, typename... Args> GameObjectT* Instantiate(Args... _args);
+		template <typename GameObjectT, typename... Args> GameObjectT* Instantiate(Args&&... _args);
+		template <typename GameObjectT, typename... Args>
+		GameObjectT* InstantiateWithEntityId(EntityId _id, Args&&... _args);
 		/// <summary>
 		/// ゲームオブジェクトをシーンに登録する。
 		/// 既に登録されている場合は再度の登録はしない
@@ -97,7 +100,13 @@ namespace mtgb
 		std::list<GameObject*> pGameObjects_; // シーンに登場するゲームオブジェクト
 	};
 
-	template <class GameObjectT, typename... Args> inline GameObjectT* GameScene::Instantiate(Args... _args)
+	template <class GameObjectT, typename... Args> inline GameObjectT* GameScene::Instantiate(Args&&... _args)
+	{
+		EntityId createdId = Game::System<EntityManager>().CreateEntity();
+		return InstantiateWithEntityId<GameObjectT>(createdId, std::forward<Args>(_args)...);
+	}
+	template <typename GameObjectT, typename... Args>
+	inline GameObjectT* GameScene::InstantiateWithEntityId(EntityId _id, Args&&... _args)
 	{
 		// 基底クラスがGameObjectであるか
 		static_assert(
@@ -105,7 +114,7 @@ namespace mtgb
 			"GameObjectクラスを継承していないクラスはインスタンスできません。"
 		);
 
-		GameObjectT* pInstance { new GameObjectT { _args... } };
+		GameObjectT* pInstance { new GameObjectT { _id, std::forward<Args>(_args)... } };
 
 		pGameObjects_.push_back(pInstance);
 

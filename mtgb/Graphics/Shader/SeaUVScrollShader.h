@@ -20,6 +20,5 @@ namespace mtgb
 		void Draw(ID3D11DeviceContext* _pCtx, const Transform& _transform, MeshAsset* _pAsset, int _frame) override;
 
 	  private:
-		float time_;
 	};
 } // namespace mtgb

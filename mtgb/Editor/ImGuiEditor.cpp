@@ -206,9 +206,7 @@ void mtgb::ImGuiEditor::Update()
 		}
 		if (InputQuery::GetKeyDown(KeyCode::DELETE))
 		{
-			// マニピュレータが選択しているゲームオブジェクトを削除
-			GameObjectGenerator::Delete(pManipulator_->GetSelectedEntityId());
-			pManipulator_->DeselectAll();
+			DeleteGameObject();
 		}
 	}
 
@@ -316,11 +314,14 @@ void mtgb::ImGuiEditor::LoadMapData()
 
 void mtgb::ImGuiEditor::PlayScene()
 {
+	// 現在のステージのデータ
 	nlohmann::json json(Game::System<SceneSystem>().GetActiveScene()->SerializeGameObjects());
 
 	if (json.empty() == false)
 	{
+		// データを読み込ませてプレイシーンを開始
 		Game::System<SceneSystem>().Move<SampleScene>(json);
+		// データは記録しておく
 		tmpStageData_ = json;
 		Game::SetEditMode(false);
 	}
@@ -331,18 +332,71 @@ void mtgb::ImGuiEditor::StopScene()
 {
 	// 編集モードを有効にする
 	Game::SetEditMode(true);
+	// プレイモード開始前のデータに復元する
 	Game::System<SceneSystem>().Move<StageEditScene>(tmpStageData_);
 	Time::StabilizeDeltaTime();
 }
 
 void mtgb::ImGuiEditor::DuplicateGameObject()
 {
-	GameObjectGenerator::Duplicate(pManipulator_->GetSelectedEntityId());
+	auto selectedIds = pManipulator_->GetSelectedEntityId();
+	// 選択オブジェクトの中から、「複製可能」と設定されているクラスのIDだけ取得
+	std::vector<EntityId> canDuplicateIds;
+	for (auto id : selectedIds)
+	{
+		GameObject* pSelectedObj = Game::System<SceneSystem>().GetActiveScene()->GetGameObject(id);
+		// 複製可能な場合
+		if (pSelectedObj->status_.Has(GameObject::Status::cannotDuplicateFromEditor) == false)
+		{
+			canDuplicateIds.push_back(id);
+		}
+		// 複製不可能な場合
+		else
+		{
+			std::string typeName = pSelectedObj->GetClassTypeName();
+			LOGIMGUI("%s cannot duplicate", typeName.c_str());
+		}
+	}
+
+	if (canDuplicateIds.empty() == false)
+	{
+		// 複製対象のIDを渡す
+		GameObjectGenerator::Duplicate(canDuplicateIds);
+	}
+}
+
+void mtgb::ImGuiEditor::DeleteGameObject()
+{
+	auto selectedIds = pManipulator_->GetSelectedEntityId();
+	// 選択オブジェクトの中から、「削除可能」と設定されているクラスのIDだけ取得
+	std::vector<EntityId> canDeleteIds;
+	for (auto id : selectedIds)
+	{
+		GameObject* pSelectedObj = Game::System<SceneSystem>().GetActiveScene()->GetGameObject(id);
+		// 削除可能な場合
+		if (pSelectedObj->status_.Has(GameObject::Status::cannotDeleteFromEditor) == false)
+		{
+			canDeleteIds.push_back(id);
+		}
+		// 削除不可能な場合
+		else
+		{
+			std::string typeName = pSelectedObj->GetClassTypeName();
+			LOGIMGUI("%s cannot delete", typeName.c_str());
+		}
+	}
+
+	if (canDeleteIds.empty() == false)
+	{
+		// 削除対象のIDを渡す
+		GameObjectGenerator::Delete(canDeleteIds);
+		pManipulator_->DeselectAll();
+	}
 }
 
 void mtgb::ImGuiEditor::AddComponent(std::type_index _componentType, EntityId _entityId)
 {
-	// コンポーネント作成成功
+	// コンポーネント作成
 	AddComponentCommand* cmd = new AddComponentCommand(_entityId, _componentType, nullptr);
 	Game::System<CommandHistoryManager>().ExecuteCommand(cmd);
 }
@@ -368,12 +422,16 @@ void mtgb::ImGuiEditor::ShowGenerateGameObjectButton()
 {
 	ImGui::Text("%s", "GenerateGameObject");
 	ImGui::Separator();
-	std::vector<std::string> names = Game::System<GameObjectTypeRegistry>().GetRegisteredNames();
-	for (const std::string& name : names)
+	auto options = Game::System<GameObjectTypeRegistry>().GetGameObjectRegistrationOptions();
+	// エディタから生成可能なものだけ生成ボタンを表示する
+	for (auto option : options)
 	{
-		if (ImGui::Button(name.c_str()))
+		if (option.editor.canSpawnFromEditor == false)
+			continue;
+
+		if (ImGui::Button(option.spawnDesc.typeName.c_str()))
 		{
-			GameObjectGenerator::Generate(name);
+			GameObjectGenerator::Generate(option.spawnDesc.typeName);
 		}
 	}
 	ImGui::Separator();
@@ -429,13 +487,16 @@ void mtgb::ImGuiEditor::ShowMenuBar()
 		}
 		if (ImGui::BeginMenu("GameObject"))
 		{
-			auto descs = Game::System<GameObjectTypeRegistry>().GetSpawnObjectDescs();
+			auto options = Game::System<GameObjectTypeRegistry>().GetGameObjectRegistrationOptions();
 			// 並び順取得
 			auto order = Game::System<GameObjectTypeRegistry>().GetObjectPriorityOrder();
 
 			for (size_t idx : order)
 			{
-				ShowGameObjectMenu(descs[idx]);
+				auto& option = options[idx];
+				if (option.editor.canSpawnFromEditor == false)
+					continue;
+				ShowGameObjectMenu(option.spawnDesc);
 			}
 			ImGui::EndMenu();
 		}
@@ -473,14 +534,15 @@ void mtgb::ImGuiEditor::ShowInspector()
 	{
 		return;
 	}
+	ImGui::Begin("Inspector");
+
 	std::list<GameObject*> gameObjects;
 	Game::System<SceneSystem>().GetActiveScene()->GetAllGameObjects(&gameObjects);
-	ImGui::Begin("Inspector");
 	GameObject* selectedObj = nullptr;
 	for (auto obj : gameObjects)
 	{
 		// 非表示設定されているならばスキップ
-		if (obj->isInspectable_ == false)
+		if (obj->status_.Has(GameObject::Status::isInspectable) == false)
 			continue;
 		bool selected = inspectedObjectName_ == obj->GetName();
 		// 表示対象として記録した名前と一致する場合
@@ -500,8 +562,11 @@ void mtgb::ImGuiEditor::ShowInspector()
 			}
 			selectedObj			 = obj;
 			inspectedObjectName_ = obj->GetName();
+
+			// ゲームオブジェクト選択イベントを呼び出す
 			GameObjectSelectedEvent event { .entityIds	   = { selectedObj->GetEntityId() },
 											.selectionMode = SelectionMode::REPLACE };
+			// Ctrlキーを押していない選択している場合、既存の選択物を解除する
 			if (ImGui::IsKeyPressed(ImGuiKey_LeftCtrl, false))
 			{
 				event.selectionMode = SelectionMode::REPLACE;
@@ -534,13 +599,16 @@ void mtgb::ImGuiEditor::ShowInspector()
 
 		ImGui::BeginChild("GameObjectList", ImVec2(0, 0), false);
 
-		auto descs = Game::System<GameObjectTypeRegistry>().GetSpawnObjectDescs();
+		auto options = Game::System<GameObjectTypeRegistry>().GetGameObjectRegistrationOptions();
 		// 並び順取得
 		auto order = Game::System<GameObjectTypeRegistry>().GetObjectPriorityOrder();
 
 		for (size_t idx : order)
 		{
-			ShowGameObjectMenu(descs[idx]);
+			auto& option = options[idx];
+			if (option.editor.canSpawnFromEditor == false)
+				continue;
+			ShowGameObjectMenu(option.spawnDesc);
 		}
 		ImGui::EndChild();
 		ImGui::EndPopup();
