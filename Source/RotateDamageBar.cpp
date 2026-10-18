@@ -2,8 +2,8 @@
 
 unsigned int mtgb::RotateDamageBar::generateCounter_ { 0 };
 
-mtgb::RotateDamageBar::RotateDamageBar()
-	: GameObject()
+mtgb::RotateDamageBar::RotateDamageBar(EntityId _id)
+	: GameObject(_id)
 	, pTransform_ { Component<Transform>() }
 	, pMeshRenderer_ { Component<MeshRenderer>() }
 	, pCollider_ { Component<Collider>() }
@@ -187,8 +187,8 @@ void mtgb::RotateDamageBar::RotateInitialAngle()
 	pTransform_->rotate = XMQuaternionRotationAxis(Vector3::Up(), angleRad);
 }
 
-mtgb::DamageObject::DamageObject()
-	: GameObject()
+mtgb::DamageObject::DamageObject(EntityId _id)
+	: GameObject(_id)
 	, IActor(GetEntityId())
 	, pTransform_ { Component<Transform>() }
 	, pMeshRenderer_ { Component<MeshRenderer>() }

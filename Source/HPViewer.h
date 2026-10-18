@@ -10,7 +10,7 @@ namespace mtgb
 	class HPViewer : public GameObject
 	{
 	  public:
-		HPViewer(int _hpCount);
+		HPViewer(EntityId _id, int _hpCount);
 		~HPViewer();
 
 		void Update() override;

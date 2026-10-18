@@ -12,11 +12,11 @@ float EaseOutSine(float _x)
 	return std::sinf((_x * std::numbers::pi) / 2);
 }
 
-mtgb::QuaternionCamera::QuaternionCamera(EntityId _entityId)
-	: GameObject(GameObjectBuilder().SetPosition({ 0, 0, 0 }).SetName("Camera").Build())
+mtgb::QuaternionCamera::QuaternionCamera(EntityId _ownId, EntityId _targetEntityId)
+	: GameObject(_ownId)
 	, pTransform_ { Component<Transform>() }
-	, pTargetTransform_ { &Transform::Get(_entityId) }
-	, pTargetRigidBody_ { &RigidBody::Get(_entityId) }
+	, pTargetTransform_ { &Transform::Get(_targetEntityId) }
+	, pTargetRigidBody_ { &RigidBody::Get(_targetEntityId) }
 	, lookAtPositionOffset_ { Vector3 { 0, 2, 0 } }
 	, rotationSpeedDegPerSec_ { 60.0f }
 	, distance_ { 8.0f }
@@ -32,6 +32,8 @@ mtgb::QuaternionCamera::QuaternionCamera(EntityId _entityId)
 	, isGrounded_ { false }
 	, lerpSpeed_ { 0.1f }
 {
+	name_					= "Camera";
+	pTransform_->position	= { 0.0f, 0.0f, 0.0f };
 	rotationSpeedDegPerSec_ = ProfileInt::Load().Section("GAME").Param("CameraSpeed").InitValue(60).Get();
 }
 

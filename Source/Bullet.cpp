@@ -1,7 +1,7 @@
 #include "Bullet.h"
 
-Bullet::Bullet(EntityId _gunnerId)
-	: GameObject()
+Bullet::Bullet(EntityId _id, EntityId _gunnerId)
+	: GameObject(_id)
 	, IActor(GetEntityId())
 	, pRigidBody_ { Component<RigidBody>() }
 	, pMeshRenderer_ { Component<MeshRenderer>() }

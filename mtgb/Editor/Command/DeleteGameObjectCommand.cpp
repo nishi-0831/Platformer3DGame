@@ -9,24 +9,27 @@ mtgb::DeleteGameObjectCommand::DeleteGameObjectCommand(
 )
 	: gameObjectFactory_ { _gameObjectFactory }
 {
+	// ゲームオブジェクトごとにスナップショットを作成する
 	for (EntityId id : _entityIds)
 	{
+		// IDに該当するGameObject取得
 		GameObject* pGameObj = Game::System<SceneSystem>().GetActiveScene()->GetGameObject(id);
 		if (pGameObj == nullptr)
 			continue;
 
+		// Undo/Redoに使うスナップショット作成
 		GameObjectSnapshot snapshot { .entityId		  = id,
 									  .name			  = pGameObj->GetName(),
 									  .typeName		  = pGameObj->GetClassTypeName(),
 									  .propertiesJson = pGameObj->SerializeProperties() };
 
-		std::vector<IComponentMemento*> mementos;
-		// IDに割り当てられているコンポーネントプールの型情報を取得
+		// EntityIdに割り当てられているコンポーネントプールを取得
 		std::optional<std::vector<std::type_index>> cpTypes =
 			Game::System<ComponentRegistry>().GetComponentPoolTypes(id);
 		if (cpTypes.has_value() == false)
 			return;
 
+		// コンポーネントごとのメメントを作成
 		for (std::type_index cpType : cpTypes.value())
 		{
 			// コンポーネントプールのインターフェース取得
@@ -39,17 +42,18 @@ mtgb::DeleteGameObjectCommand::DeleteGameObjectCommand(
 			if (pMemento == nullptr)
 				continue;
 
-			mementos.push_back(pMemento);
+			// 作成したメメントを格納
+			snapshot.mementos.push_back(pMemento);
 		}
 
-		snapshot.mementos = mementos;
-
+		// 作成したスナップショットを格納
 		snapshots_.push_back(snapshot);
 	}
 }
 
 mtgb::DeleteGameObjectCommand::~DeleteGameObjectCommand()
 {
+	// メメントを破棄
 	for (auto& snapshot : snapshots_)
 	{
 		for (IComponentMemento* memento : snapshot.mementos)
@@ -61,6 +65,7 @@ mtgb::DeleteGameObjectCommand::~DeleteGameObjectCommand()
 
 void mtgb::DeleteGameObjectCommand::Execute()
 {
+	// ゲームオブジェクトの破棄申請
 	for (const auto& snapshot : snapshots_)
 	{
 		Game::System<SceneSystem>().GetActiveScene()->MarkGameObjectPendingDestroy(snapshot.entityId);
@@ -69,13 +74,19 @@ void mtgb::DeleteGameObjectCommand::Execute()
 
 void mtgb::DeleteGameObjectCommand::Undo()
 {
+	// ゲームオブジェクトを再生成して、データを復元
 	for (const auto& snapshot : snapshots_)
 	{
-		GameObject* pGameObj = gameObjectFactory_.Create(snapshot.typeName);
+		// 削除前のIDを指定して生成
+		GameObject* pGameObj = gameObjectFactory_.CreateWithEntityId(snapshot.typeName, snapshot.entityId);
+
+		// 生成に失敗していた場合
 		if (pGameObj == nullptr)
 			continue;
+		// 名前、ゲームオブジェクト派生クラスのメンバ変数復元
 		pGameObj->SetName(snapshot.name);
 		pGameObj->DeserializeProperties(snapshot.propertiesJson);
+		// コンポーネントの復元
 		for (IComponentMemento* pMemento : snapshot.mementos)
 		{
 			Game::GetComponentFactory().AddComponentFromMemento(*pMemento);

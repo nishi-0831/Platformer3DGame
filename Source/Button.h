@@ -7,7 +7,7 @@
 class Button : public UIComponent
 {
   public:
-	Button();
+	Button(EntityId _id);
 
 	void SetRect(const RectF& _rect);
 	/// <summary>

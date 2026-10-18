@@ -1,10 +1,10 @@
 #pragma once
 #include <mtgb.h>
 
-class MovingFloor : public GameObject, public ImGuiShowable
+class MovingFloor : public GameObject
 {
   public:
-	MovingFloor();
+	MovingFloor(EntityId _id);
 	void Update() override;
 	void ShowImGui() override;
 

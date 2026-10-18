@@ -3,8 +3,9 @@
 
 unsigned int Slider::generateCounter_ { 0 };
 
-Slider::Slider()
-	: minValue_ { 10 }
+Slider::Slider(EntityId _id)
+	: UIComponent(_id)
+	, minValue_ { 10 }
 	, maxValue_ { 180 }
 	, currValue_ { 60 }
 	, valueRatio_ { 0.1f }

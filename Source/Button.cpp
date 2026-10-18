@@ -6,8 +6,9 @@ ImageHandle Button::hImageOnNotSelected_ { mtgb::INVALID_HANDLE };
 
 unsigned int Button::generateCounter_ { 0 };
 
-Button::Button()
-	: pImageRenderer_ { Component<mtgb::ImageRenderer>() }
+Button::Button(EntityId _id)
+	: UIComponent(_id)
+	, pImageRenderer_ { Component<mtgb::ImageRenderer>() }
 	, pTextRenderer_ { Component<mtgb::TextRenderer>() }
 	, onPressed_ { nullptr }
 {

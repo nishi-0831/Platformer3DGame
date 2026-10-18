@@ -8,7 +8,7 @@
 class Player : public mtgb::GameObject, public IActor
 {
   public:
-	Player();
+	Player(EntityId _id);
 	~Player();
 
 	void Update() override;

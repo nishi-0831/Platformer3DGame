@@ -1,9 +1,9 @@
 #pragma once
 #include <mtgb.h>
-class RespawnManager : public mtgb::GameObject, public mtgb::ImGuiShowable
+class RespawnManager : public mtgb::GameObject
 {
   public:
-	RespawnManager();
+	RespawnManager(EntityId _id);
 	~RespawnManager();
 	void Update() override;
 	void ShowImGui() override;
@@ -18,10 +18,10 @@ class RespawnManager : public mtgb::GameObject, public mtgb::ImGuiShowable
 /// <summary>
 /// プレイヤーが落下した際の復活場所
 /// </summary>
-class RespawnPoint : public mtgb::GameObject, public mtgb::ImGuiShowable
+class RespawnPoint : public mtgb::GameObject
 {
   public:
-	RespawnPoint();
+	RespawnPoint(EntityId _id);
 	~RespawnPoint();
 	void Update() override;
 	void ShowImGui() override;

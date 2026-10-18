@@ -3,8 +3,8 @@
 #include <format>
 unsigned int ScoreItem::generateCounter_ { 0 };
 
-ScoreItem::ScoreItem()
-	: GameObject()
+ScoreItem::ScoreItem(EntityId _id)
+	: GameObject(_id)
 	, pTransform_ { Component<Transform>() }
 	, pCollider_ { Component<Collider>() }
 	, pRigidBody_ { Component<RigidBody>() }

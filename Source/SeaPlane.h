@@ -4,7 +4,7 @@
 class SeaPlane : public GameObject
 {
   public:
-	SeaPlane();
+	SeaPlane(EntityId _id);
 	~SeaPlane();
 
   private:

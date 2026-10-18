@@ -6,7 +6,7 @@
 class Slider : public UIComponent
 {
   public:
-	Slider();
+	Slider(EntityId _id);
 	void Start() override;
 	/// <summary>
 	/// スライダーの描画矩形を設定

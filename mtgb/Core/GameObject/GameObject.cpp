@@ -49,6 +49,18 @@ mtgb::GameObject::GameObject(const GameObject& _other)
 	isInspectable_				= true;
 }
 
+mtgb::GameObject::GameObject(EntityId _id)
+	: status_ { .isActive_ = true, .callUpdate_ = true, .callDraw_ = true, .toDestroy_ = false }
+	, layerFlag_ { AllLayer() }
+	, tag_ { GameObjectTag::UNTAGGED }
+{
+	entityId_					= _id;
+	isNotCalledStart_			= true;
+	isInspectable_				= true;
+	isNotCalledStartOnEditMode_ = true;
+	name_						= std::format("GameObject ({})", std::to_string(entityId_));
+}
+
 mtgb::GameObject::~GameObject()
 {
 	massert(status_.toDestroy_ && "ゲームオブジェクトを削除するときは直接deleteを呼び出さないでください！");

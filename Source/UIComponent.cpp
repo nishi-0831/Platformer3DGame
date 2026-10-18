@@ -1,10 +1,11 @@
 #include "UIComponent.h"
 #include "Panel.h"
-UIComponent::UIComponent()
-	: isSelected_ { false }
+UIComponent::UIComponent(EntityId _id)
+	: GameObject(_id)
+	, isSelected_ { false }
 	, pPanel_ { nullptr }
 {
-	isInspectable_ = false;
+	status_.BeginEdit().Off(GameObject::Status::isInspectable);
 }
 
 UIComponent::~UIComponent()

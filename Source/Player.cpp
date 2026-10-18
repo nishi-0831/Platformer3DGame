@@ -6,12 +6,8 @@
 #include "GameEvents.h"
 #include <algorithm>
 #include <cmath>
-Player::Player()
-	: GameObject(GameObjectBuilder()
-					 .SetName(Game::System<GameObjectTypeRegistry>().GetNameFromType(typeid(Player)))
-					 .SetPosition({ 0, 1, 0 })
-					 .SetTag(GameObjectTag::PLAYER)
-					 .Build())
+Player::Player(EntityId _id)
+	: GameObject(_id)
 	, IActor(GetEntityId())
 	, pTransform_ { Component<Transform>() }
 	, pCollider_ { Component<Collider>() }
@@ -40,6 +36,8 @@ Player::Player()
 	, friction_ { 30.0f }
 	, isDashJumping_ { false }
 {
+	name_					  = Game::System<GameObjectTypeRegistry>().GetNameFromType(typeid(Player));
+	tag_					  = GameObjectTag::PLAYER;
 	pRigidBody_->isKinematic_ = false;
 	pRigidBody_->OnCollisionEnter(
 		[this](EntityId _entityId)

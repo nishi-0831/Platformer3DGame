@@ -4,7 +4,7 @@
 class Goal : public mtgb::GameObject
 {
   public:
-	Goal();
+	Goal(EntityId _id);
 	~Goal();
 	void Start() override;
 

@@ -12,7 +12,7 @@ namespace mtgb
 	class CircularSaw : public GameObject
 	{
 	  public:
-		CircularSaw();
+		CircularSaw(EntityId _id);
 		~CircularSaw();
 
 		void Update() override;

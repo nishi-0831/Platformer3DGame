@@ -6,7 +6,7 @@ namespace mtgb
 	class Box3D : public GameObject
 	{
 	  public:
-		Box3D();
+		Box3D(EntityId _id);
 		~Box3D();
 
 		void Update() override;

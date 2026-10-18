@@ -5,8 +5,8 @@
 
 unsigned int BeltConveyor::generateCounter_ { 0 };
 
-mtgb::BeltConveyor::BeltConveyor()
-	: GameObject()
+mtgb::BeltConveyor::BeltConveyor(EntityId _id)
+	: GameObject(_id)
 	, groundedEntity_ { INVALID_ENTITY }
 	, pTransform_ { &Transform::Get(entityId_) }
 	, pMeshRenderer_ { &MeshRenderer::Get(entityId_) }
@@ -62,6 +62,7 @@ void mtgb::BeltConveyor::Update()
 
 	if (groundedEntity_ != INVALID_ENTITY && pGrounedActor_ != nullptr)
 	{
+		// 反転の場合は後ろ、そうでない場合は前方向に動かす
 		Vector3 externVel = reverse_ ? Vector3::Back() * speedSpinBox_.GetCurrValue()
 									 : Vector3::Forward() * speedSpinBox_.GetCurrValue();
 		pGrounedActor_->SetSurfaceVelocity(externVel);
@@ -93,6 +94,7 @@ void mtgb::BeltConveyor::DeserializeProperties(const nlohmann::json& _json)
 
 void mtgb::BeltConveyor::SetConstantBuffer() const
 {
+	// UVスクロール用の定数バッファをセット
 	auto cBuf = Game::System<ShaderManager>().GetShader(ShaderType::UV_SCROLL).GetConstantBuffer("Time");
 	if (cBuf != nullptr)
 	{
@@ -103,6 +105,7 @@ void mtgb::BeltConveyor::SetConstantBuffer() const
 		buf.g_reverse_uv	= reverse_;
 
 		Vector2 scrollDir = scrollDir_;
+		// 反転フラグがオンの場合、スクロール方向を反転
 		if (reverse_)
 		{
 			scrollDir.x *= -1.0f;
@@ -117,16 +120,22 @@ void mtgb::BeltConveyor::SetConstantBuffer() const
 
 void mtgb::BeltConveyor::OnCollisionEnter(EntityId _entityId)
 {
+	// 接触したEntityIdを記録
 	groundedEntity_ = _entityId;
-	pGrounedActor_	= Game::System<ActorManager>().GetActor(groundedEntity_);
+	// 接触したActorを記録
+	pGrounedActor_ = Game::System<ActorManager>().GetActor(groundedEntity_);
 }
 
 void mtgb::BeltConveyor::OnCollisionExit(EntityId _entityId)
 {
+	// 接触中のEntityが離れた場合
+
+	// 加える力をゼロに設定
 	if (pGrounedActor_ != nullptr)
 	{
 		pGrounedActor_->SetSurfaceVelocity(Vector3::Zero());
 	}
+	// EntityId、Actorを無効値に設定
 	groundedEntity_ = INVALID_ENTITY;
 	pGrounedActor_	= nullptr;
 }

@@ -9,6 +9,7 @@
 #include <unordered_map>
 #include <string_view>
 #include <unordered_set>
+#include <cmtgb.h>
 namespace mtgb
 {
 	/// <summary>
@@ -25,6 +26,14 @@ namespace mtgb
 		/// <param name="_typeName">生成したいゲームオブジェクトの型名</param>
 		/// <returns>生成したゲームオブジェクトのポインタ。型名からの生成に失敗した場合にはnullptr</returns>
 		GameObject* Create(std::string_view _typeName) const override;
+		/// <summary>
+		/// 型名からゲームオブジェクトを生成する
+		/// 指定したEntityIdを持つ
+		/// </summary>
+		/// <param name="_typeName"></param>
+		/// <param name="_id"></param>
+		/// <returns></returns>
+		GameObject* CreateWithEntityId(std::string_view _typeName, EntityId _id) const;
 		/// <summary>
 		/// ゲームオブジェクトの生成関数を登録する
 		/// </summary>

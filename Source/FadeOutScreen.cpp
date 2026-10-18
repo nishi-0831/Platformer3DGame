@@ -1,10 +1,10 @@
 #include "stdafx.h"
 #include "FadeOutScreen.h"
 
-FadeOutScreen::FadeOutScreen()
-	: GameObject {}
+FadeOutScreen::FadeOutScreen(EntityId _id, float _duration)
+	: GameObject(_id)
 	, pImageRenderer_ { Component<ImageRenderer>() }
-	, duration_ { 3.0f }
+	, duration_ { _duration }
 	, elapsed_ { 0.0f }
 	, isStarted_ { false }
 	, isFinished_ { false }
@@ -21,12 +21,6 @@ FadeOutScreen::FadeOutScreen()
 	Vector2F screenSize		   = Game::System<Screen>().GetSizeF();
 	pImageRenderer_->drawRect_ = RectF { Vector2F::Zero(), screenSize };
 	pImageRenderer_->color_.component[static_cast<int32_t>(Color::Component::ALPHA)] = 0;
-}
-
-FadeOutScreen::FadeOutScreen(float _duration)
-	: FadeOutScreen {}
-{
-	duration_ = _duration;
 }
 
 FadeOutScreen::~FadeOutScreen() {}

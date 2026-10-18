@@ -1,7 +1,7 @@
 #include "Saw.h"
 
-mtgb::Saw::Saw()
-	: GameObject()
+mtgb::Saw::Saw(EntityId _id)
+	: GameObject(_id)
 	, IActor(GetEntityId())
 	, pTransform_ { Component<Transform>() }
 	, pMeshRenderer_ { Component<MeshRenderer>() }

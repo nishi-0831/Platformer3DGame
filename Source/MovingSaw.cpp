@@ -1,8 +1,8 @@
 #include "MovingSaw.h"
 
 unsigned int mtgb::MovingSaw::generateCounter_ { 0 };
-mtgb::MovingSaw::MovingSaw()
-	: Saw()
+mtgb::MovingSaw::MovingSaw(EntityId _id)
+	: Saw(_id)
 	, pInterpolator_ { Component<Interpolator>() }
 {
 	// 型情報に登録された名前を取得

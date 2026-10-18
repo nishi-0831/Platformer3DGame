@@ -6,7 +6,7 @@ namespace mtgb
 	class QuaternionCamera : public GameObject
 	{
 	  public:
-		QuaternionCamera(EntityId _entityId);
+		QuaternionCamera(EntityId _ownId, EntityId _targetEntityId);
 		~QuaternionCamera();
 		void Update() override;
 

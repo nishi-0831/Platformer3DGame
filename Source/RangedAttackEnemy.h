@@ -7,7 +7,7 @@
 class RangedAttackEnemy : public mtgb::GameObject, public IActor
 {
   public:
-	RangedAttackEnemy();
+	RangedAttackEnemy(EntityId _id);
 	~RangedAttackEnemy();
 	void Update() override;
 	void Start() override;

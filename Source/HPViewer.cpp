@@ -1,13 +1,14 @@
 #include "stdafx.h"
 #include "HPViewer.h"
 #include <format>
-mtgb::HPViewer::HPViewer(int _hpCount)
+mtgb::HPViewer::HPViewer(EntityId _id, int _hpCount)
+	: GameObject(_id)
 {
 	for (int i = 0; i < _hpCount; i++)
 	{
-		std::string name		 = std::format("HP ({})", i);
-		GameObject* pHpImage	 = new GameObject(GameObjectBuilder().SetPosition({ 0, 0, 0 }).SetName(name).Build());
-		pHpImage->isInspectable_ = false;
+		std::string name	 = std::format("HP ({})", i);
+		GameObject* pHpImage = new GameObject(GameObjectBuilder().SetPosition({ 0, 0, 0 }).SetName(name).Build());
+		pHpImage->status_.BeginEdit().Off(GameObject::Status::isInspectable);
 		Game::System<SceneSystem>().GetActiveScene()->RegisterGameObject(pHpImage);
 
 		ImageRenderer& imageRenderer = ImageRenderer::Get(pHpImage->GetEntityId());

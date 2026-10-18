@@ -5,7 +5,7 @@ class Panel;
 class UIComponent : public GameObject
 {
   public:
-	UIComponent();
+	UIComponent(EntityId _id);
 	virtual ~UIComponent();
 	virtual void OnEnable() {};
 	virtual void OnDisable() {};

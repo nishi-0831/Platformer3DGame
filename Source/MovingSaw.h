@@ -6,7 +6,7 @@ namespace mtgb
 	class MovingSaw : public Saw
 	{
 	  public:
-		MovingSaw();
+		MovingSaw(EntityId _id);
 		~MovingSaw();
 
 		void Update() override;

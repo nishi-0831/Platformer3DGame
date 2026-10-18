@@ -3,8 +3,8 @@
 
 unsigned int mtgb::CircularSaw::generateCounter_ { 0 };
 
-mtgb::CircularSaw::CircularSaw()
-	: GameObject()
+mtgb::CircularSaw::CircularSaw(EntityId _id)
+	: GameObject(_id)
 	, pTransform_ { Component<Transform>() }
 	, pMeshRenderer_ { Component<MeshRenderer>() }
 	, pPillarTransform_ { nullptr }

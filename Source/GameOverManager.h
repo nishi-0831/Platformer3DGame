@@ -8,7 +8,7 @@
 class GameOverManager : public mtgb::GameObject
 {
   public:
-	GameOverManager();
+	GameOverManager(EntityId _id);
 	~GameOverManager();
 	void Update() override;
 	void Start() override;

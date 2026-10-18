@@ -6,7 +6,7 @@
 #include <vector>
 #include "Components/Transform/Transform.h"
 #include "Core/Component/IComponentMemento.h"
-#include <nlohmann/json.hpp>
+#include "Core/EntityManager.h"
 
 namespace mtgb
 {
@@ -14,9 +14,12 @@ namespace mtgb
 
 	class GameObject : public Entity
 	{
+		friend class GameObjectFactory;
+
 	  public:
 		GameObject(const GAME_OBJECT_DESC& _desc);
 		GameObject();
+		GameObject(EntityId _id);
 		GameObject(const GameObject& _other);
 		virtual ~GameObject();
 
@@ -195,9 +198,17 @@ namespace mtgb
 		return &ComponentT::Get(entityId_, std::forward<Args>(_args)...);
 	}
 
-	template <class GameObjectT, typename... Args> inline GameObjectT* GameObject::Instantiate(Args... _args)
+	template <class GameObjectT, typename... Args> inline GameObjectT* GameObject::Instantiate(Args&&... _args)
 	{
-		return Game::System<SceneSystem>().GetActiveScene()->Instantiate<GameObjectT>(_args...);
+		return Game::System<SceneSystem>().GetActiveScene()->Instantiate<GameObjectT>(std::forward<Args>(_args)...);
+	}
+	template <class GameObjectT, typename... Args>
+	inline GameObjectT* GameObject::InstantiateWithEntityId(EntityId _id, Args&&... _args)
+	{
+		return Game::System<SceneSystem>().GetActiveScene()->template InstantiateWithEntityId<GameObjectT>(
+			_id,
+			std::forward<Args>(_args)...
+		);
 	}
 	template <typename GameSceneT> inline GameSceneT& GameObject::GetScene()
 	{

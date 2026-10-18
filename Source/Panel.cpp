@@ -1,6 +1,7 @@
 #include "Panel.h"
-Panel::Panel()
-	: currIdx_ { -1 }
+Panel::Panel(EntityId _id)
+	: GameObject(_id)
+	, currIdx_ { -1 }
 {
 }
 

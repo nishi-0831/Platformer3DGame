@@ -7,7 +7,7 @@
 class PatrolChargerEnemy : public mtgb::GameObject, public IActor
 {
   public:
-	PatrolChargerEnemy();
+	PatrolChargerEnemy(EntityId _id);
 	~PatrolChargerEnemy();
 	void Update() override;
 	void Start() override;

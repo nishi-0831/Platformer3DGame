@@ -3,8 +3,8 @@
 
 unsigned int SeaPlane::generateCounter_ { 0 };
 
-SeaPlane::SeaPlane()
-	: GameObject()
+SeaPlane::SeaPlane(EntityId _id)
+	: GameObject(_id)
 	, pTransform_ { Component<Transform>() }
 	, pMeshRenderer_ { Component<MeshRenderer>() }
 	, pCollider_ { Component<Collider>() }

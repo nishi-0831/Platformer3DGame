@@ -6,7 +6,7 @@ namespace mtgb
 	class Saw : public GameObject, public IActor
 	{
 	  public:
-		Saw();
+		Saw(EntityId _id);
 		~Saw();
 
 		void Update() override;

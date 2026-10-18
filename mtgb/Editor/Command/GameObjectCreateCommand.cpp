@@ -3,29 +3,55 @@
 #include "Core/EntityManager.h"
 #include "EventManager.h"
 #include "Editor/GameObjectSelectionEvent.h"
+#include "Core/GameObject/GameObjectTypeRegistry.h"
+mtgb::GameObjectCreateCommand::GameObjectCreateCommand(
+	const GameObjectFactory& _gameObjectFactory,
+	std::string_view _gameObjectClassName
+)
+	: gameObjectFactory_ { _gameObjectFactory }
+	, gameObjectClassName_ { _gameObjectClassName }
+	, entityId_ { INVALID_ENTITY }
+	, json_ {}
+{
+}
+
+mtgb::GameObjectCreateCommand::GameObjectCreateCommand(
+	const GameObjectFactory& _gameObjectFactory,
+	std::string_view _gameObjectClassName,
+	const nlohmann::json& _json
+)
+	: gameObjectFactory_ { _gameObjectFactory }
+	, gameObjectClassName_ { _gameObjectClassName }
+	, entityId_ { INVALID_ENTITY }
+	// MEMO: 意図的に括弧()を使っている。
+	// 波括弧による初期化(Uniform Initialization)だと
+	// std::initializer_listを受け取るコンストラクタが呼ばれてしまい、jsonがarrayに変換されてしまう。
+	, json_(_json)
+{
+}
 
 void mtgb::GameObjectCreateCommand::Execute()
 {
-	CreateGameObject();
-
-	Game::System<EventManager>().GetEvent<GameObjectCreatedEvent>().Invoke({ .entityId = entityId_ });
+	if (TryCreateGameObject())
+	{
+		Game::System<EventManager>().GetEvent<GameObjectCreatedEvent>().Invoke({ .entityId = entityId_ });
+	}
 }
 
 void mtgb::GameObjectCreateCommand::Undo()
 {
 	Game::System<SceneSystem>().GetActiveScene()->MarkGameObjectPendingDestroy(entityId_);
+	Game::System<EntityManager>().DecrementCounter();
 }
 
 void mtgb::GameObjectCreateCommand::Redo()
 {
-	Game::System<EntityManager>().ChangeCounter(entityId_ - 1);
-
-	CreateGameObject();
+	TryCreateGameObject();
 }
 
 std::string mtgb::GameObjectCreateCommand::Name() const
 {
-	return std::string("CreateGameObject:") + gameObjectName_;
+	return std::string("TryCreateGameObject:") + gameObjectName_;
 }
 
 mtgb::EntityId mtgb::GameObjectCreateCommand::GetCommandTargetEntityId() const
@@ -33,12 +59,12 @@ mtgb::EntityId mtgb::GameObjectCreateCommand::GetCommandTargetEntityId() const
 	return entityId_;
 }
 
-void mtgb::GameObjectCreateCommand::CreateGameObject()
+bool mtgb::GameObjectCreateCommand::TryCreateGameObject()
 {
 	GameObject* obj = createFunc_();
 
 	if (obj == nullptr)
-		return;
+		return false;
 
 	entityId_ = obj->GetEntityId();
 
@@ -50,6 +76,7 @@ void mtgb::GameObjectCreateCommand::CreateGameObject()
 	{
 		Deserialize(obj);
 	}
+	return true;
 }
 
 void mtgb::GameObjectCreateCommand::Deserialize(GameObject* _obj)

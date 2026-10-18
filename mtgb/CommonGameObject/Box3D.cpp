@@ -5,8 +5,8 @@
 #include <format>
 unsigned int mtgb::Box3D::generateCounter_ { 0 };
 
-mtgb::Box3D::Box3D()
-	: GameObject()
+mtgb::Box3D::Box3D(EntityId _id)
+	: GameObject(_id)
 	, pTransform_ { Component<Transform>() }
 	, pMeshRenderer_ { Component<MeshRenderer>() }
 	, pCollider_ { Component<Collider>() }

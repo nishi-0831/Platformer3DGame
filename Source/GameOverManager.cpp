@@ -3,8 +3,8 @@
 #include "ResultScene.h"
 #include "GameEvents.h"
 
-GameOverManager::GameOverManager()
-	: GameObject {}
+GameOverManager::GameOverManager(EntityId _id)
+	: GameObject(_id)
 	, pFadeOutScreen_ { nullptr }
 	, fadeOutDuration_ { 3.0f }
 	, startFadeOutDelay_ { 1.5f }

@@ -5,8 +5,8 @@
 #include "ActorManager.h"
 unsigned int GameOverZone::generateCounter_ { 0 };
 
-GameOverZone::GameOverZone()
-	: GameObject()
+GameOverZone::GameOverZone(EntityId _id)
+	: GameObject(_id)
 	, pTransform_ { Component<Transform>() }
 	, pCollider_ { Component<Collider>() }
 	, pRigidBody_ { Component<RigidBody>() }

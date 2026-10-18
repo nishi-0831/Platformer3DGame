@@ -9,7 +9,7 @@
 class Panel : public GameObject
 {
   public:
-	Panel();
+	Panel(EntityId _id);
 	/// <summary>
 	/// インデックスをインクリメントして、有効なUIコンポーネントを変える
 	/// </summary>

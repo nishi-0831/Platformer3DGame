@@ -5,8 +5,8 @@
 #include "GameEvents.h"
 unsigned int Goal::generateCounter_ { 0 };
 
-Goal::Goal()
-	: GameObject()
+Goal::Goal(EntityId _id)
+	: GameObject(_id)
 	, pTransform_ { Component<Transform>() }
 	, pCollider_ { Component<Collider>() }
 	, pRigidBody_ { Component<RigidBody>() }

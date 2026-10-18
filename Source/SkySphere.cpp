@@ -1,8 +1,8 @@
 #include "stdafx.h"
 #include "SkySphere.h"
 
-mtgb::SkySphere::SkySphere()
-	: GameObject()
+mtgb::SkySphere::SkySphere(EntityId _id)
+	: GameObject(_id)
 	, pTransform_ { Component<Transform>() }
 	, pMeshRenderer_ { Component<MeshRenderer>() }
 	, rotateAngleSec_ { 1.0f }

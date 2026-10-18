@@ -6,7 +6,7 @@ namespace mtgb
 	class SerializableGameObject : public GameObject
 	{
 	  public:
-		SerializableGameObject();
+		SerializableGameObject(EntityId _id);
 		~SerializableGameObject();
 
 	  private:

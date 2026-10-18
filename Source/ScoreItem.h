@@ -4,7 +4,7 @@
 class ScoreItem : public mtgb::GameObject
 {
   public:
-	ScoreItem();
+	ScoreItem(EntityId _id);
 	~ScoreItem();
 
 	void Update() override;

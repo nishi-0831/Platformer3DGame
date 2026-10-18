@@ -8,7 +8,7 @@
 
 namespace mtgb
 {
-	using CreateFunc = std::function<GameObject*()>;
+	using CreateFunc = std::function<GameObject*(EntityId)>;
 	class IGameObjectRegistrar
 	{
 	  public:
@@ -19,9 +19,9 @@ namespace mtgb
 			Game::System<GameObjectTypeRegistry>().Register<T>(_desc);
 			RegisterFactory(
 				_desc.typeName,
-				[]() -> GameObject*
+				[](EntityId _id) -> GameObject*
 				{
-					return GameObject::Instantiate<T>();
+					return GameObject::InstantiateWithEntityId<T>(_id);
 				},
 				_isUnique
 			);

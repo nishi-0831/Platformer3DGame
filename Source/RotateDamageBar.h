@@ -9,7 +9,7 @@ namespace mtgb
 	class DamageObject : public GameObject, public IActor
 	{
 	  public:
-		DamageObject();
+		DamageObject(EntityId _id);
 		~DamageObject();
 
 		void Update() override;
@@ -32,7 +32,7 @@ namespace mtgb
 	class RotateDamageBar : public GameObject
 	{
 	  public:
-		RotateDamageBar();
+		RotateDamageBar(EntityId _id);
 		~RotateDamageBar();
 
 		void Update() override;

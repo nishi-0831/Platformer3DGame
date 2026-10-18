@@ -5,8 +5,9 @@
 
 unsigned int PatrolChargerEnemy::generateCounter_ { 0 };
 
-PatrolChargerEnemy::PatrolChargerEnemy()
-	: IActor(GetEntityId())
+PatrolChargerEnemy::PatrolChargerEnemy(EntityId _id)
+	: GameObject(_id)
+	, IActor(GetEntityId())
 	, pTransform_ { Component<Transform>() }
 	, pRigidBody_ { Component<RigidBody>() }
 	, pMeshRenderer_ { Component<MeshRenderer>() }

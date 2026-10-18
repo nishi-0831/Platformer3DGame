@@ -4,8 +4,9 @@
 #include <format>
 unsigned int RangedAttackEnemy::generateCounter_ { 0 };
 
-RangedAttackEnemy::RangedAttackEnemy()
-	: IActor(GetEntityId())
+RangedAttackEnemy::RangedAttackEnemy(EntityId _id)
+	: GameObject(_id)
+	, IActor(GetEntityId())
 	, pTransform_ { Component<Transform>() }
 	, pRigidBody_ { Component<RigidBody>() }
 	, pMeshRenderer_ { Component<MeshRenderer>() }

@@ -8,7 +8,7 @@
 class Bullet : public mtgb::GameObject, public IActor
 {
   public:
-	Bullet(EntityId _gunnerId);
+	Bullet(EntityId _id, EntityId _gunnerId);
 	~Bullet();
 	void OnStomped(IActor* _pOther) override;
 	void OnHitSide(IActor* _pOther) override;

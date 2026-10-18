@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "GameObjectFactory.h"
 #include "Core/SceneSystem.h"
+#include "Core/EntityManager.h"
 mtgb::GameObject* mtgb::GameObjectFactory::Create(std::string_view _typeName) const
 {
 	if (uniqueGameObjectNames_.contains(_typeName))
@@ -16,7 +17,27 @@ mtgb::GameObject* mtgb::GameObjectFactory::Create(std::string_view _typeName) co
 	if (itr == creators_.end())
 		return nullptr;
 
-	GameObject* gameObj = itr->second();
+	EntityId newId		= Game::System<EntityManager>().CreateEntity();
+	GameObject* gameObj = itr->second(newId);
+	return gameObj;
+}
+
+GameObject* mtgb::GameObjectFactory::CreateWithEntityId(std::string_view _typeName, EntityId _id) const
+{
+	if (uniqueGameObjectNames_.contains(_typeName))
+	{
+		GameObject* gameObj = Game::System<SceneSystem>().GetActiveScene()->GetGameObject(_typeName);
+		if (gameObj != nullptr)
+		{
+			return nullptr;
+		}
+	}
+
+	auto itr = creators_.find(_typeName);
+	if (itr == creators_.end())
+		return nullptr;
+
+	GameObject* gameObj = itr->second(_id);
 	return gameObj;
 }
 

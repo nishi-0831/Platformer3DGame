@@ -3,9 +3,8 @@
 #include "GameEvents.h"
 #include "ActorManager.h"
 #include <format>
-RespawnManager::RespawnManager()
-	: GameObject()
-	, ImGuiShowable(GetEntityId())
+RespawnManager::RespawnManager(EntityId _id)
+	: GameObject(_id)
 	, currentRespawnPointPriority_ { 0 }
 	, playerEntityId_ { INVALID_ENTITY }
 	, currentRespawnPointEntityId_ { INVALID_ENTITY }
@@ -52,9 +51,8 @@ void RespawnManager::ShowImGui()
 
 unsigned int RespawnPoint::generateCounter_ { 0 };
 
-RespawnPoint::RespawnPoint()
-	: GameObject()
-	, ImGuiShowable(GetEntityId())
+RespawnPoint::RespawnPoint(EntityId _id)
+	: GameObject(_id)
 	, priority_ { 0 }
 	, pTransform_ { Component<Transform>() }
 	, pCollider_ { Component<Collider>() }
@@ -62,7 +60,6 @@ RespawnPoint::RespawnPoint()
 {
 	std::string typeName = Game::System<GameObjectTypeRegistry>().GetNameFromType(typeid(RespawnPoint));
 	name_				 = std::format("{} ({})", typeName, generateCounter_++);
-	displayName_		 = name_;
 
 	pCollider_->isTrigger_	  = true;
 	pCollider_->colliderType_ = ColliderType::TYPE_AABB;

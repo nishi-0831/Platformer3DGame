@@ -4,7 +4,7 @@
 class GameOverZone : public mtgb::GameObject
 {
   public:
-	GameOverZone();
+	GameOverZone(EntityId _id);
 	~GameOverZone();
 	void Start() override;
 

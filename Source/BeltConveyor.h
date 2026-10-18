@@ -8,7 +8,7 @@ namespace mtgb
 	class BeltConveyor : public GameObject
 	{
 	  public:
-		BeltConveyor();
+		BeltConveyor(EntityId _id);
 		~BeltConveyor();
 		void Update() override;
 		void ShowImGui() override;

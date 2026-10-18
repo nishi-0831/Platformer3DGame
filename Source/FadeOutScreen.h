@@ -7,8 +7,7 @@
 class FadeOutScreen : public mtgb::GameObject
 {
   public:
-	FadeOutScreen();
-	FadeOutScreen(float _duration);
+	FadeOutScreen(EntityId _id, float _duration);
 	~FadeOutScreen();
 
 	void Update() override;

@@ -9,9 +9,8 @@ namespace
 
 unsigned int MovingFloor::generateCounter_ { 0 };
 
-MovingFloor::MovingFloor()
-	: GameObject()
-	, ImGuiShowable(GetEntityId())
+MovingFloor::MovingFloor(EntityId _id)
+	: GameObject(_id)
 	, groundedEntity_ { INVALID_ENTITY }
 	, pTransform_ { &Transform::Get(entityId_) }
 	, pMeshRenderer_ { &MeshRenderer::Get(entityId_) }
@@ -26,7 +25,6 @@ MovingFloor::MovingFloor()
 	// 型情報に登録された名前を取得
 	std::string typeName = Game::System<GameObjectTypeRegistry>().GetNameFromType(typeid(MovingFloor));
 	name_				 = std::format("{} ({})", typeName, generateCounter_++);
-	displayName_		 = name_;
 	// コライダーの設定
 	pCollider_->colliderType_ = ColliderType::TYPE_AABB;
 	pCollider_->SetExtents(Vector3(0.5, 0.5, 0.5));

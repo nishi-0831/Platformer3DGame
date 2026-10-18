@@ -6,7 +6,7 @@ namespace mtgb
 	class SkySphere : public GameObject
 	{
 	  public:
-		SkySphere();
+		SkySphere(EntityId _id);
 		~SkySphere();
 
 		void Update() override;
