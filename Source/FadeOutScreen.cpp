@@ -9,8 +9,8 @@ FadeOutScreen::FadeOutScreen(EntityId _id, float _duration)
 	, isStarted_ { false }
 	, isFinished_ { false }
 {
-	// ^‚Á•‚Ì‰æ‘œ‚ğ‰æ–Êˆê”t‚É•`‰æ‚·‚éB
-	// Å‰‚Í“§–¾‚É‚µ‚ÄAŒo‰ßŠÔ‚É‡‚í‚¹‚Ä•s“§–¾‚É‚·‚éB
+	// çœŸã£é»’ã®ç”»åƒã‚’ç”»é¢ä¸€æ¯ã«æç”»ã™ã‚‹ã€‚
+	// æœ€åˆã¯é€æ˜ã«ã—ã¦ã€çµŒéæ™‚é–“ã«åˆã‚ã›ã¦ä¸é€æ˜ã«ã™ã‚‹ã€‚
 
 	pImageRenderer_->imageFileName_		 = "Image/Black.png";
 	pImageRenderer_->handle_			 = Image::Load(pImageRenderer_->imageFileName_);
@@ -27,14 +27,14 @@ FadeOutScreen::~FadeOutScreen() {}
 
 void FadeOutScreen::Update()
 {
-	// ƒtƒF[ƒhƒAƒEƒg‚ÌŠJnƒtƒ‰ƒO‚ª—LŒø‚É‚È‚Á‚Ä‚¢‚È‚¢A
-	// ‚Ü‚½‚ÍŠù‚ÉI—¹‚µ‚Ä‚¢‚éê‡‚ÍƒXƒLƒbƒv
+	// ãƒ•ã‚§ãƒ¼ãƒ‰ã‚¢ã‚¦ãƒˆã®é–‹å§‹ãƒ•ãƒ©ã‚°ãŒæœ‰åŠ¹ã«ãªã£ã¦ã„ãªã„ã€
+	// ã¾ãŸã¯æ—¢ã«çµ‚äº†ã—ã¦ã„ã‚‹å ´åˆã¯ã‚¹ã‚­ãƒƒãƒ—
 	if (isStarted_ == false || isFinished_ == true)
 		return;
 
 	elapsed_ += Time::DeltaTimeF();
 
-	// Œo‰ßŠÔ‚É‡‚í‚¹‚Ä•s“§–¾“x‚ğ‘‚â‚·
+	// çµŒéæ™‚é–“ã«åˆã‚ã›ã¦ä¸é€æ˜åº¦ã‚’å¢—ã‚„ã™
 	float progress = elapsed_ / duration_;
 	float alpha	   = (progress * static_cast<float>(UINT8_MAX));
 	pImageRenderer_->color_.component[static_cast<int32_t>(Color::Component::ALPHA)] = static_cast<uint8_t>(alpha);

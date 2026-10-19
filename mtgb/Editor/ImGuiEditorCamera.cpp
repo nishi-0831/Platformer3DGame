@@ -24,7 +24,7 @@
 #include "Math/QuatToEuler.h"
 #include "Window/Screen.h"
 #include "ImGuiEditor.h"
-#include <CommonGameObject/Box3D.h>
+#include "Input/InputQuery.h"
 using namespace mtgb::ImGuiUtil;
 
 const char* ShowState(mtgb::CameraOperation _cameraOperation);
@@ -417,8 +417,9 @@ void mtgb::ImGuiEditorCamera::SelectGameObject()
 {
 	Vector3 origin, end, vec;
 	Matrix4x4 proj, view;
-	Game::System<CameraSystem>().GetProjMatrix(&proj);
-	Game::System<CameraSystem>().GetViewMatrix(&view);
+	const CameraSystem& cameraSystem = Game::System<CameraSystem>();
+	cameraSystem.GetProjMatrix(&proj);
+	cameraSystem.GetViewMatrix(&view);
 
 	Vector2 sceneViewPos = Game::System<ImGuiRenderer>().GetSceneViewPos();
 
@@ -432,31 +433,41 @@ void mtgb::ImGuiEditorCamera::SelectGameObject()
 	);
 
 	vec = end - origin;
+	Vector3 direction = vec.Normalize();
 
-	// vec.Normalize()の結果を別変数に保存して、元の長さを保持
-	Vector3 direction = vec.Normalize(); // これで正規化されたベクトルが返される
-
-	const CameraSystem& camera = Game::System<CameraSystem>();
-	float distance			   = camera.GetFar() - camera.GetNear(); // 元の長さを計算
+	float distance			   = cameraSystem.GetFar() - cameraSystem.GetNear();
 
 	Intersection::RaycastInfo info;
-	EntityId entityId = Game::System<ColliderCP>().RayCastHitAll(origin, direction, distance, &info);
-	if (entityId != INVALID_ENTITY)
+	EntityId hitEntityId = Game::System<ColliderCP>().RayCastHitAll(origin, direction, distance, &info);
+	if (hitEntityId != INVALID_ENTITY)
 	{
 		hasTarget_ = true;
-		mtgb::GameObjectSelectedEvent event { .entityIds = { entityId }, .selectionMode = SelectionMode::REPLACE };
-		if (InputQuery::GetKey(KeyCode::LEFT_CONTROL))
+		bool hitEntityAlreadySelected = Game::System<ImGuiEditor>().IsSelected(hitEntityId);
+		// ヒットしたオブジェクトが既に選択されている場合
+		if (hitEntityAlreadySelected)
 		{
-			event.selectionMode = SelectionMode::ADD;
+			// 選択解除イベント
+			mtgb::GameObjectDeselectedEvent event { .entityIds { hitEntityId } };
+			Game::System<EventManager>().GetEvent<mtgb::GameObjectDeselectedEvent>().Invoke(event);
 		}
-		Game::System<EventManager>().GetEvent<mtgb::GameObjectSelectedEvent>().Invoke(event);
-		LOGIMGUI("EditorCamera:Selected");
+		// ヒットしたオブジェクトが選択されていない場合
+		else
+		{
+			// 選択イベント
+			mtgb::GameObjectSelectedEvent event { .entityIds = { hitEntityId }, .selectionMode = SelectionMode::REPLACE };
+			if (InputQuery::GetKey(KeyCode::LEFT_CONTROL))
+			{
+				event.selectionMode = SelectionMode::ADD;
+			}
+			Game::System<EventManager>().GetEvent<mtgb::GameObjectSelectedEvent>().Invoke(event);
+		}
 	}
+	// 何にもヒットしなかった場合
 	else
 	{
+		// 全選択解除イベント
 		hasTarget_ = false;
 		Game::System<EventManager>().GetEvent<mtgb::SelectionClearedEvent>().Invoke(SelectionClearedEvent {});
-		LOGIMGUI("EditorCamera:No Select");
 	}
 }
 

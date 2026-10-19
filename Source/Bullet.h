@@ -3,7 +3,7 @@
 #include "IActor.h"
 
 /// <summary>
-/// ƒAƒNƒ^[‚É‚æ‚Á‚ÄŽËo‚³‚ê‚é’eŠÛ
+/// ã‚¢ã‚¯ã‚¿ãƒ¼ã«ã‚ˆã£ã¦å°„å‡ºã•ã‚Œã‚‹å¼¾ä¸¸
 /// </summary>
 class Bullet : public mtgb::GameObject, public IActor
 {
@@ -21,11 +21,11 @@ class Bullet : public mtgb::GameObject, public IActor
 	RigidBody* pRigidBody_;
 	int takeDamageAmount_;
 	/// <summary>
-	/// ¶¬‚³‚ê‚Ä‚©‚ç”jŠü‚³‚ê‚é‚Ü‚Å‚ÌŽžŠÔ
+	/// ç”Ÿæˆã•ã‚Œã¦ã‹ã‚‰ç ´æ£„ã•ã‚Œã‚‹ã¾ã§ã®æ™‚é–“
 	/// </summary>
 	float despawnTime_;
 	/// <summary>
-	/// Ý’è‚µ‚½ƒR[ƒ‹ƒoƒbƒN‚ð‰ðœ‚·‚éƒnƒ“ƒhƒ‹
+	/// è¨­å®šã—ãŸã‚³ãƒ¼ãƒ«ãƒãƒƒã‚¯ã‚’è§£é™¤ã™ã‚‹ãƒãƒ³ãƒ‰ãƒ«
 	/// </summary>
 	TimerHandle despawnTimerHandle_;
 };

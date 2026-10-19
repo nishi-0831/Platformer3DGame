@@ -56,6 +56,7 @@ void mtgb::RenderSystem::RenderImGuiWindows(GameScene& _scene)
 
 	// Inspector表示
 	Game::System<ImGuiEditor>().ShowInspector();
+	Game::System<ImGuiEditor>().ShowPropertyWindow();
 
 	// Settings表示
 	MTImGui::ShowWindow(ShowType::SETTINGS);

@@ -9,6 +9,7 @@ mtgb::SerializableGameObject::SerializableGameObject(EntityId _id)
 	// 型情報に登録された名前を取得
 	std::string typeName = Game::System<GameObjectTypeRegistry>().GetNameFromType(typeid(SerializableGameObject));
 	name_				 = std::format("{} ({})", typeName, generateCounter_++);
+	status_.BeginEdit().Off(GameObject::Status::isInspectable);
 }
 
 mtgb::SerializableGameObject::~SerializableGameObject() {}

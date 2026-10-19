@@ -11,7 +11,7 @@ class MovingFloor : public GameObject
   private:
 	void OnCollisionEnter(EntityId _entityId);
 	void OnCollisionExit(EntityId _entityId);
-	// ©g‚ÉÚ’n‚µ‚Ä‚¢‚éEntity‚ÌId
+	// è‡ªèº«ã«æ¥åœ°ã—ã¦ã„ã‚‹Entityã®Id
 	EntityId groundedEntity_;
 	Transform* pTransform_;
 	MeshRenderer* pMeshRenderer_;

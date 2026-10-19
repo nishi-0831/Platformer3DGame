@@ -358,14 +358,6 @@ void mtgb::ImGuizmoManipulator::Deselect(std::span<const EntityId> _entityIds)
 		// 選択中のEntityIdを除去する
 		if (selectedIndex_.contains(id))
 		{
-			// 選択中のEntityIdが一つの場合、すべて選択解除
-			if (selectedIds_.size() == 1)
-			{
-				selectedIds_.clear();
-				selectedIndex_.clear();
-				return;
-			}
-
 			// swap and pop をする
 
 			// 選択中のEntityIdへのインデックス
@@ -373,11 +365,19 @@ void mtgb::ImGuizmoManipulator::Deselect(std::span<const EntityId> _entityIds)
 			// 選択オブジェクト配列の最後尾のEntityId
 			EntityId backEntityId = selectedIds_.back();
 
-			// 末尾の要素と削除したい要素をswapして、末尾を削除
-			std::swap(selectedIds_[selectedEntityIdx], selectedIds_.back());
-			selectedIds_.pop_back();
-			selectedIndex_.erase(id);
-			selectedIndex_[backEntityId] = selectedEntityIdx;
+			if (id == backEntityId)
+			{
+				selectedIds_.pop_back();
+				selectedIndex_.erase(id);
+			}
+			else
+			{
+				// 末尾の要素と削除したい要素をswapして、末尾を削除
+				std::swap(selectedIds_[selectedEntityIdx], selectedIds_.back());
+				selectedIds_.pop_back();
+				selectedIndex_.erase(id);
+				selectedIndex_[backEntityId] = selectedEntityIdx;
+			}
 		}
 	}
 }
@@ -412,6 +412,11 @@ void mtgb::ImGuizmoManipulator::DrawSelectedObjectOutline()
 
 	// 深度ステンシルステートをもとに戻す
 	DirectX11Draw::SetStencilMode(StencilMode::DEFAULT);
+}
+
+bool mtgb::ImGuizmoManipulator::IsSelected(EntityId _id) const
+{
+	return selectedIndex_.contains(_id);
 }
 
 void mtgb::ImGuizmoManipulator::UpdateGizmoManipulationState()

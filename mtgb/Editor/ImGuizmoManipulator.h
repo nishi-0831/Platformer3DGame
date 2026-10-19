@@ -56,6 +56,12 @@ namespace mtgb
 		/// </summary>
 		void DrawSelectedObjectOutline();
 
+		/// <summary>
+		/// 引数のEntityIdが選択されているか否か
+		/// </summary>
+		/// <param name="_id"></param>
+		/// <returns>選択されている場合true</returns>
+		bool IsSelected(EntityId _id) const;
 	  private:
 		/// <summary>
 		/// ギズモの使用状態を更新する。

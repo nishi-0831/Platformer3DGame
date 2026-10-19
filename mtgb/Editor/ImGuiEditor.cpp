@@ -147,25 +147,7 @@ mtgb::ImGuiEditor::~ImGuiEditor()
 }
 
 void mtgb::ImGuiEditor::Initialize()
-{
-	// ゲームオブジェクトが選択されたときに、それを表示対象とする
-	Game::System<EventManager>().GetEvent<GameObjectSelectedEvent>().Subscribe(
-		[](const GameObjectSelectedEvent& _event)
-		{
-			if (_event.entityIds.size() == 1)
-			{
-				Game::System<ImGuiEditor>().SelectGameObject(_event.entityIds[0]);
-			}
-		},
-		EventScope::GLOBAL
-	);
-	Game::System<EventManager>().GetEvent<GameObjectCreatedEvent>().Subscribe(
-		[](const GameObjectCreatedEvent& _event)
-		{
-			Game::System<ImGuiEditor>().SelectGameObject(_event.entityId);
-		},
-		EventScope::GLOBAL
-	);
+{	
 }
 
 void mtgb::ImGuiEditor::Release() {}
@@ -437,18 +419,6 @@ void mtgb::ImGuiEditor::ShowGenerateGameObjectButton()
 	ImGui::Separator();
 }
 
-void mtgb::ImGuiEditor::SelectGameObject(EntityId _entityId)
-{
-	EntityId selectedEntityId = _entityId;
-	if (selectedEntityId == INVALID_ENTITY)
-		return;
-
-	GameObject* selectedObj = Game::System<SceneSystem>().GetActiveScene()->GetGameObject(_entityId);
-	if (selectedObj == nullptr)
-		return;
-	inspectedObjectName_ = selectedObj->GetName();
-}
-
 void mtgb::ImGuiEditor::ShowMenuBar()
 {
 	if (ImGui::BeginMenuBar())
@@ -528,57 +498,48 @@ void mtgb::ImGuiEditor::ShowMenuBar()
 
 void mtgb::ImGuiEditor::ShowInspector()
 {
-	// 複数選択されているならば、表示しない
-	std::span<EntityId> entityIds = pManipulator_->GetSelectedEntityId();
-	if (entityIds.size() > 1)
-	{
-		return;
-	}
 	ImGui::Begin("Inspector");
 
 	std::list<GameObject*> gameObjects;
 	Game::System<SceneSystem>().GetActiveScene()->GetAllGameObjects(&gameObjects);
-	GameObject* selectedObj = nullptr;
 	for (auto obj : gameObjects)
 	{
 		// 非表示設定されているならばスキップ
 		if (obj->status_.Has(GameObject::Status::isInspectable) == false)
 			continue;
-		bool selected = inspectedObjectName_ == obj->GetName();
-		// 表示対象として記録した名前と一致する場合
-		if (selected)
-		{
-			selectedObj			 = obj;
-			inspectedObjectName_ = obj->GetName();
-		}
+		// すでに選択されている
+		bool alreadySelected = pManipulator_->IsSelected(obj->GetEntityId());
+		
 		// クリックされた
-		if (ImGui::Selectable(obj->GetName().c_str(), selected, ImGuiSelectableFlags_AllowDoubleClick))
+		if (ImGui::Selectable(obj->GetName().c_str(), alreadySelected, ImGuiSelectableFlags_AllowDoubleClick))
 		{
+			if (alreadySelected)
+			{
+				// ゲームオブジェクト選択解除イベントを呼び出す
+				GameObjectDeselectedEvent event { .entityIds = { obj->GetEntityId() } };
+				Game::System<EventManager>().GetEvent<GameObjectDeselectedEvent>().Invoke(event);
+			}
+			else
+			{
+
+				// ゲームオブジェクト選択イベントを呼び出す
+				GameObjectSelectedEvent event { .entityIds	   = { obj->GetEntityId() },
+												.selectionMode = SelectionMode::REPLACE };
+				// Ctrlキーを押している場合、既存の選択物に追加する
+				if (ImGui::IsKeyDown(ImGuiKey_LeftCtrl))
+				{
+					event.selectionMode = SelectionMode::ADD;
+				}
+				Game::System<EventManager>().GetEvent<GameObjectSelectedEvent>().Invoke(event);
+			}
+
 			// ダブルクリック時、対象を画面に収める
 			if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
 			{
-				std::vector<mtgb::EntityId> id { obj->GetEntityId() };
-				Game::System<ImGuiEditorCamera>().FrameSelected(id);
+				Game::System<ImGuiEditorCamera>().FrameSelected(pManipulator_->GetSelectedEntityId());
 			}
-			selectedObj			 = obj;
-			inspectedObjectName_ = obj->GetName();
 
-			// ゲームオブジェクト選択イベントを呼び出す
-			GameObjectSelectedEvent event { .entityIds	   = { selectedObj->GetEntityId() },
-											.selectionMode = SelectionMode::REPLACE };
-			// Ctrlキーを押していない選択している場合、既存の選択物を解除する
-			if (ImGui::IsKeyPressed(ImGuiKey_LeftCtrl, false))
-			{
-				event.selectionMode = SelectionMode::REPLACE;
-			}
-			Game::System<EventManager>().GetEvent<GameObjectSelectedEvent>().Invoke(event);
 		}
-	}
-	ImGui::End();
-	ImGui::Begin("Property");
-	if (selectedObj != nullptr)
-	{
-		selectedObj->ShowImGui();
 	}
 	ImGui::End();
 
@@ -613,6 +574,29 @@ void mtgb::ImGuiEditor::ShowInspector()
 		ImGui::EndChild();
 		ImGui::EndPopup();
 	}
+	ImGui::End();
+}
+
+void mtgb::ImGuiEditor::ShowPropertyWindow() 
+{
+	ImGui::Begin("Property");
+
+	std::span<EntityId> selectedEntityIds = pManipulator_->GetSelectedEntityId();
+	// 選択オブジェクトが一つでない場合、return
+	if (selectedEntityIds.size() != 1)
+	{
+		ImGui::End();
+		return;
+	}
+
+	// 選択オブジェクトを取得
+	auto pSelectedObj = Game::System<SceneSystem>().GetActiveScene()->GetGameObject(selectedEntityIds[0]);
+	if (pSelectedObj != nullptr)
+	{
+		// 選択オブジェクトのプロパティをImGuiに表示
+		pSelectedObj->ShowImGui();
+	}
+
 	ImGui::End();
 }
 
@@ -695,6 +679,11 @@ void mtgb::ImGuiEditor::DrawSelectedObjectOutline()
 std::span<EntityId> mtgb::ImGuiEditor::GetSelectedEntityId()
 {
 	return pManipulator_->GetSelectedEntityId();
+}
+
+bool mtgb::ImGuiEditor::IsSelected(EntityId _id) const
+{
+	return pManipulator_->IsSelected(_id);
 }
 
 ImGuizmo::OPERATION mtgb::ImGuiEditor::GetOperation()

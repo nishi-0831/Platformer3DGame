@@ -24,6 +24,10 @@ namespace mtgb
 		/// </summary>
 		void ShowInspector();
 		/// <summary>
+		/// 選択中のオブジェクトのプロパティを表示
+		/// </summary>
+		void ShowPropertyWindow();
+		/// <summary>
 		/// 操作説明画面を表示
 		/// </summary>
 		void ShowHelpMenuWindow();
@@ -36,6 +40,12 @@ namespace mtgb
 		/// </summary>
 		/// <returns></returns>
 		std::span<EntityId> GetSelectedEntityId();
+		/// <summary>
+		/// 引数のEntityIdが選択されているか否か
+		/// </summary>
+		/// <param name="_id"></param>
+		/// <returns>選択されている場合true</returns>
+		bool IsSelected(EntityId _id) const;
 		ImGuizmo::OPERATION GetOperation();
 
 	  private:
@@ -84,11 +94,7 @@ namespace mtgb
 		/// <param name="_entityId">追加するエンティティのID</param>
 		void ShowAddComponentDialog(EntityId _entityId);
 		void ShowGenerateGameObjectButton();
-		/// <summary>
-		/// 指定されたゲームオブジェクトを選択
-		/// </summary>
-		/// <param name="_entityId"></param>
-		void SelectGameObject(EntityId _entityId);
+		
 		// マニピュレーター
 		ImGuizmoManipulator* pManipulator_;
 		// 編集中のステージファイルのパス
@@ -100,7 +106,5 @@ namespace mtgb
 		float gridHalfExtent_;
 		// グリッドの分割数
 		int gridDivisionNum_;
-		// エディタに表示中のオブジェクト名
-		std::string inspectedObjectName_;
 	};
 } // namespace mtgb

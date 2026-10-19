@@ -20,11 +20,11 @@ mtgb::BeltConveyor::BeltConveyor(EntityId _id)
 	, speedSpinBox_ { "Speed", { "Slowly", "Normal", "Fast" }, { 1, 2, 4 }, 1 }
 {
 	pCollider_->colliderType_ = ColliderType::TYPE_AABB;
-	// Œ^î•ñ‚É“o˜^‚³‚ê‚½–¼‘O‚ğæ“¾
+	// å‹æƒ…å ±ã«ç™»éŒ²ã•ã‚ŒãŸåå‰ã‚’å–å¾—
 	std::string typeName = Game::System<GameObjectTypeRegistry>().GetNameFromType(typeid(BeltConveyor));
 	name_				 = std::format("{} ({})", typeName, generateCounter_++);
 
-	// RigidBody‚Ìİ’è
+	// RigidBodyã®è¨­å®š
 	pRigidBody_->OnCollisionEnter(
 		[this](EntityId _id)
 		{
@@ -62,7 +62,7 @@ void mtgb::BeltConveyor::Update()
 
 	if (groundedEntity_ != INVALID_ENTITY && pGrounedActor_ != nullptr)
 	{
-		// ”½“]‚Ìê‡‚ÍŒã‚ëA‚»‚¤‚Å‚È‚¢ê‡‚Í‘O•ûŒü‚É“®‚©‚·
+		// åè»¢ã®å ´åˆã¯å¾Œã‚ã€ãã†ã§ãªã„å ´åˆã¯å‰æ–¹å‘ã«å‹•ã‹ã™
 		Vector3 externVel = reverse_ ? Vector3::Back() * speedSpinBox_.GetCurrValue()
 									 : Vector3::Forward() * speedSpinBox_.GetCurrValue();
 		pGrounedActor_->SetSurfaceVelocity(externVel);
@@ -94,7 +94,7 @@ void mtgb::BeltConveyor::DeserializeProperties(const nlohmann::json& _json)
 
 void mtgb::BeltConveyor::SetConstantBuffer() const
 {
-	// UVƒXƒNƒ[ƒ‹—p‚Ì’è”ƒoƒbƒtƒ@‚ğƒZƒbƒg
+	// UVã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«ç”¨ã®å®šæ•°ãƒãƒƒãƒ•ã‚¡ã‚’ã‚»ãƒƒãƒˆ
 	auto cBuf = Game::System<ShaderManager>().GetShader(ShaderType::UV_SCROLL).GetConstantBuffer("Time");
 	if (cBuf != nullptr)
 	{
@@ -105,7 +105,7 @@ void mtgb::BeltConveyor::SetConstantBuffer() const
 		buf.g_reverse_uv	= reverse_;
 
 		Vector2 scrollDir = scrollDir_;
-		// ”½“]ƒtƒ‰ƒO‚ªƒIƒ“‚Ìê‡AƒXƒNƒ[ƒ‹•ûŒü‚ğ”½“]
+		// åè»¢ãƒ•ãƒ©ã‚°ãŒã‚ªãƒ³ã®å ´åˆã€ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«æ–¹å‘ã‚’åè»¢
 		if (reverse_)
 		{
 			scrollDir.x *= -1.0f;
@@ -120,22 +120,22 @@ void mtgb::BeltConveyor::SetConstantBuffer() const
 
 void mtgb::BeltConveyor::OnCollisionEnter(EntityId _entityId)
 {
-	// ÚG‚µ‚½EntityId‚ğ‹L˜^
+	// æ¥è§¦ã—ãŸEntityIdã‚’è¨˜éŒ²
 	groundedEntity_ = _entityId;
-	// ÚG‚µ‚½Actor‚ğ‹L˜^
+	// æ¥è§¦ã—ãŸActorã‚’è¨˜éŒ²
 	pGrounedActor_ = Game::System<ActorManager>().GetActor(groundedEntity_);
 }
 
 void mtgb::BeltConveyor::OnCollisionExit(EntityId _entityId)
 {
-	// ÚG’†‚ÌEntity‚ª—£‚ê‚½ê‡
+	// æ¥è§¦ä¸­ã®EntityãŒé›¢ã‚ŒãŸå ´åˆ
 
-	// ‰Á‚¦‚é—Í‚ğƒ[ƒ‚Éİ’è
+	// åŠ ãˆã‚‹åŠ›ã‚’ã‚¼ãƒ­ã«è¨­å®š
 	if (pGrounedActor_ != nullptr)
 	{
 		pGrounedActor_->SetSurfaceVelocity(Vector3::Zero());
 	}
-	// EntityIdAActor‚ğ–³Œø’l‚Éİ’è
+	// EntityIdã€Actorã‚’ç„¡åŠ¹å€¤ã«è¨­å®š
 	groundedEntity_ = INVALID_ENTITY;
 	pGrounedActor_	= nullptr;
 }
