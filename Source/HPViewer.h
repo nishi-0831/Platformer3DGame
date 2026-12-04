@@ -19,7 +19,11 @@ namespace mtgb
 
 	  private:
 		std::vector<ImageRenderer*> pHpImages_;
+		// HP画像の座標
 		Vector2F pos_;
+		// HP画像のサイズ
 		Vector2F size_;
+		// HP画像の配置間隔
+		float hpImageinterval_;
 	};
 } // namespace mtgb
