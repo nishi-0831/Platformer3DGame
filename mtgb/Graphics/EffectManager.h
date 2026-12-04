@@ -13,7 +13,7 @@
 
 namespace fs = std::filesystem;
 
-#pragma warning(disable : 4100) // 'identifier' : unreferenced formal parameter
+#pragma warning(disable : 4100)
 #include <EffekseerRendererDX11.h>
 #include <Effekseer.h>
 

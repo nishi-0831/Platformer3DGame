@@ -1,5 +1,5 @@
 #include "assert.h"
-#include "EffekseerVFX.h"
+#include "EffectManager.h"
 #include "Camera/CameraSystem.h"
 #include "Core/Time/GameTime.h"
 #include "Graphics/DirectX11Draw.h"

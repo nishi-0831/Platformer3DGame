@@ -23,9 +23,9 @@ mtgb::GameObjectCreateCommand::GameObjectCreateCommand(
 	: gameObjectFactory_ { _gameObjectFactory }
 	, gameObjectClassName_ { _gameObjectClassName }
 	, entityId_ { INVALID_ENTITY }
-	// MEMO: ˆÓ}“I‚ÉŠ‡ŒÊ()‚ğg‚Á‚Ä‚¢‚éB
-	// ”gŠ‡ŒÊ‚É‚æ‚é‰Šú‰»(Uniform Initialization)‚¾‚Æ
-	// std::initializer_list‚ğó‚¯æ‚éƒRƒ“ƒXƒgƒ‰ƒNƒ^‚ªŒÄ‚Î‚ê‚Ä‚µ‚Ü‚¢Ajson‚ªarray‚É•ÏŠ·‚³‚ê‚Ä‚µ‚Ü‚¤B
+	// MEMO: æ„å›³çš„ã«æ‹¬å¼§()ã‚’ä½¿ã£ã¦ã„ã‚‹ã€‚
+	// æ³¢æ‹¬å¼§ã«ã‚ˆã‚‹åˆæœŸåŒ–(Uniform Initialization)ã ã¨
+	// std::initializer_listã‚’å—ã‘å–ã‚‹ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿ãŒå‘¼ã°ã‚Œã¦ã—ã¾ã„ã€jsonãŒarrayã«å¤‰æ›ã•ã‚Œã¦ã—ã¾ã†ã€‚
 	, json_(_json)
 {
 }

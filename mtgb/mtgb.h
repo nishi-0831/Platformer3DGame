@@ -39,7 +39,7 @@
 #include "Graphics/Draw.h"
 #include "Core/SceneSystem.h"
 #include "Graphics/RenderSystem.h"
-#include "Graphics/EffekseerVFX.h"
+#include "Graphics/EffectManager.h"
 #include "Editor/ImGuiEditorCamera.h"
 #include "Editor/ImGuizmoManipulator.h"
 #include "Editor/ImGuiEditor.h"

@@ -45,6 +45,7 @@ Player::Player(EntityId _id)
 			OnCollisionEnter(_entityId);
 		}
 	);
+	
 	pMeshRenderer_->meshFileName = "Model/MinerAnim.fbx";
 	pMeshRenderer_->meshHandle	 = Fbx::Load(pMeshRenderer_->meshFileName);
 	pMeshRenderer_->shaderType	 = ShaderType::FBX_PARTS_SKIN;

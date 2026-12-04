@@ -7,7 +7,7 @@
 #include "Draw.h"
 #include "Components/Collider/ColliderCP.h"
 #include "Window/WindowContext/CameraResource.h"
-#include "EffekseerVFX.h"
+#include "EffectManager.h"
 #include "Editor/ImGuiEditor.h"
 void mtgb::RenderSystem::Initialize() {}
 
