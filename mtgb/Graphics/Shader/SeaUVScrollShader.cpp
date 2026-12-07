@@ -1,8 +1,8 @@
 #include "SeaUVScrollShader.h"
-#include "Graphics/3DCommonConstantBuffer.h"
 #include "Camera/CameraSystem.h"
 #include "Core/Time/GameTime.h"
 #include "Graphics/Light.h"
+
 
 void mtgb::SeaUVScrollShader::Initialize(ID3D11Device* _pDevice)
 {
@@ -54,6 +54,7 @@ void mtgb::SeaUVScrollShader::Draw(
 		assert(false);
 		return;
 	}
+
 	auto& timeCBuffer = itr->second;
 	timeCBuffer.BindVS(_pCtx);
 	timeCBuffer.BindPS(_pCtx);
@@ -80,6 +81,7 @@ void mtgb::SeaUVScrollShader::Draw(
 
 		cb.g_matrixWorldViewProj = XMMatrixTranspose(mWorld * mView * mProj);
 		cb.g_matrixWorld		 = XMMatrixTranspose(mWorld);
+		cb.g_matrixViewProj		 = XMMatrixTranspose(mView * mProj);
 
 		XMMATRIX matRotate_, rotateX_, rotateY_, rotateZ_;
 		rotateX_   = XMMatrixRotationX(XMConvertToRadians(_transform.rotate.f[0]));
@@ -89,12 +91,14 @@ void mtgb::SeaUVScrollShader::Draw(
 
 		XMMATRIX matScale_ = XMMatrixScaling(_transform.scale.x, _transform.scale.y, _transform.scale.z);
 
+
 		cb.g_matrixNormalTrans = XMMatrixTranspose(matRotate_ * XMMatrixInverse(nullptr, matScale_));
 		cb.g_ambient		   = _pAsset->materials[i].ambient;
 		cb.g_diffuse		   = _pAsset->materials[i].diffuse;
 		cb.g_speculer		   = _pAsset->materials[i].specular;
 		cb.g_shininess		   = _pAsset->materials[i].shininess;
 		CAMERA.GetPosition(&cb.g_cameraPosition);
+		cb.g_scale = Vector4(_transform.scale.x, _transform.scale.y, _transform.scale.z, 0.0f);
 
 		cb.g_lightDirection = Light::GetDir(); // ライトの向き
 		cb.g_isTexture		= (_pAsset->materials[i].pTexture != nullptr);

@@ -6,7 +6,7 @@ mtgb::SkySphere::SkySphere(EntityId _id)
 	, pTransform_ { Component<Transform>() }
 	, pMeshRenderer_ { Component<MeshRenderer>() }
 	, rotateAngleSec_ { 1.0f }
-	, sphereScale_ { 1000.0f }
+	, sphereScale_ { 2000.0f }
 {
 	name_						 = "SkySphere";
 	pTransform_->scale			 = { sphereScale_, sphereScale_, sphereScale_ };
