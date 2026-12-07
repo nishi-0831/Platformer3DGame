@@ -19,7 +19,7 @@ Player::Player(EntityId _id)
 	, pHPViewer_ { nullptr }
 	, isInvincible_ { false }
 	, invincibilityTimeSec_ { 2.0f }
-	, changeVisibilitySpan_ { 0.3f }
+	, changeVisibilitySpan_ { 0.15f }
 	, elapsedInvincibilityTime_ { 0.0f }
 	, jumpController_ { GetEntityId() }
 	, walkSmokeInterval_ { 0.3f }
