@@ -12,6 +12,7 @@ mtgb::SkySphere::SkySphere(EntityId _id)
 	pTransform_->scale			 = { sphereScale_, sphereScale_, sphereScale_ };
 	pMeshRenderer_->meshFileName = "Model/SkySphere.fbx";
 	pMeshRenderer_->meshHandle	 = Fbx::Load(pMeshRenderer_->meshFileName);
+
 	pMeshRenderer_->layer		 = AllLayer();
 	pMeshRenderer_->shaderType	 = ShaderType::FBX_PARTS;
 }

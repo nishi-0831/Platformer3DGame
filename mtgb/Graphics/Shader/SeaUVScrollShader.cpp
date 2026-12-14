@@ -2,7 +2,61 @@
 #include "Camera/CameraSystem.h"
 #include "Core/Time/GameTime.h"
 #include "Graphics/Light.h"
+#include <FastNoiseLite/FastNoiseLite.h>
 
+static void CreateNoiseSRV(ID3D11Device* _pDevice,ID3D11ShaderResourceView** _ppSRV)
+{
+	// ノイズ作成に使うオブジェクト
+	FastNoiseLite noise;
+	// ノイズの種類を設定
+	noise.SetNoiseType(FastNoiseLite::NoiseType_Perlin);
+	noise.SetFractalType(FastNoiseLite::FractalType_FBm);
+	noise.SetFrequency(0.02f);
+	noise.SetFractalLacunarity(2.0f);
+	noise.SetFractalOctaves(5);
+	noise.SetFractalGain(0.8);
+	UINT width = 128;
+	UINT height = 128;
+	std::vector<float> noiseData(width * height);
+	int index = 0;
+
+	for (int y = 0; y < height; y++)
+	{
+		for (int x = 0; x < width; x++)
+		{
+			noiseData[index++] = noise.GetNoise((float)x, (float)y);
+		}
+	}
+
+	D3D11_TEXTURE2D_DESC texDesc = {};
+	texDesc.Width				 = width;
+	texDesc.Height				 = height;
+	texDesc.MipLevels			 = 1;
+	texDesc.ArraySize			 = 1;
+	texDesc.Format				 = DXGI_FORMAT_R32_FLOAT;
+	texDesc.SampleDesc.Count	 = 1;
+	texDesc.SampleDesc.Quality	 = 0;
+	texDesc.Usage				 = D3D11_USAGE_IMMUTABLE; // 初期化後は書き換えない
+	texDesc.BindFlags			 = D3D11_BIND_SHADER_RESOURCE;
+	texDesc.CPUAccessFlags		 = 0;
+	texDesc.MiscFlags			 = 0;
+
+	D3D11_SUBRESOURCE_DATA initData = {};
+	initData.pSysMem				= noiseData.data();
+	initData.SysMemPitch			= width * sizeof(float); // 1行あたりのバイト数
+
+	ComPtr<ID3D11Texture2D> pTex;
+	HRESULT hr = _pDevice->CreateTexture2D(&texDesc, &initData, pTex.GetAddressOf());
+	massert(SUCCEEDED(hr));
+
+	 D3D11_SHADER_RESOURCE_VIEW_DESC srvDesc = {};
+	srvDesc.Format							= texDesc.Format;
+	srvDesc.ViewDimension					= D3D11_SRV_DIMENSION_TEXTURE2D;
+	srvDesc.Texture2D.MostDetailedMip		= 0;
+	srvDesc.Texture2D.MipLevels				= 1;
+
+	_pDevice->CreateShaderResourceView(pTex.Get(), &srvDesc, _ppSRV);
+}
 
 void mtgb::SeaUVScrollShader::Initialize(ID3D11Device* _pDevice)
 {
@@ -21,6 +75,18 @@ void mtgb::SeaUVScrollShader::Initialize(ID3D11Device* _pDevice)
 		.AntialiasedLineEnable = {},
 	});
 	_pDevice->CreateRasterizerState(&cRasterizerDesc, pRasterizerState_.ReleaseAndGetAddressOf());
+
+	 D3D11_SAMPLER_DESC sampDesc = {};
+	sampDesc.Filter				= D3D11_FILTER_MIN_MAG_MIP_LINEAR;
+	sampDesc.AddressU			= D3D11_TEXTURE_ADDRESS_WRAP; // 繰り返し
+	sampDesc.AddressV			= D3D11_TEXTURE_ADDRESS_WRAP; // 繰り返し
+	sampDesc.AddressW			= D3D11_TEXTURE_ADDRESS_WRAP;
+	sampDesc.ComparisonFunc		= D3D11_COMPARISON_NEVER;
+	sampDesc.MinLOD				= 0;
+	sampDesc.MaxLOD				= D3D11_FLOAT32_MAX;
+	_pDevice->CreateSamplerState(&sampDesc,noiseSampler_.ReleaseAndGetAddressOf());
+
+	CreateNoiseSRV(_pDevice, noiseSRV_.GetAddressOf());
 }
 
 void mtgb::SeaUVScrollShader::Draw(
@@ -61,7 +127,13 @@ void mtgb::SeaUVScrollShader::Draw(
 	timeCBuffer.ApplyChanges(_pCtx);
 	// カメラシステムへのアクセス用
 	const CameraSystem& CAMERA { Game::System<CameraSystem>() };
-
+	
+	// パーリンノイズ設定
+	_pCtx->PSSetSamplers(1, 1, noiseSampler_.GetAddressOf());
+	_pCtx->PSSetShaderResources(1, 1, noiseSRV_.GetAddressOf());
+	_pCtx->VSSetSamplers(1, 1, noiseSampler_.GetAddressOf());
+	_pCtx->VSSetShaderResources(1, 1, noiseSRV_.GetAddressOf());	
+	 
 	// シェーダのコンスタントバッファーに各種データを渡す
 	for (DWORD i = 0; i < _pAsset->materialCount; i++)
 	{
@@ -90,7 +162,6 @@ void mtgb::SeaUVScrollShader::Draw(
 		matRotate_ = rotateZ_ * rotateY_ * rotateX_;
 
 		XMMATRIX matScale_ = XMMatrixScaling(_transform.scale.x, _transform.scale.y, _transform.scale.z);
-
 
 		cb.g_matrixNormalTrans = XMMatrixTranspose(matRotate_ * XMMatrixInverse(nullptr, matScale_));
 		cb.g_ambient		   = _pAsset->materials[i].ambient;

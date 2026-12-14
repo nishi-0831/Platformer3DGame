@@ -1,6 +1,8 @@
 #include "stdafx.h"
 #include "SeaPlane.h"
 #include <Graphics/ShaderManager.h>
+#include <Graphics/Light.h>
+
 unsigned int SeaPlane::generateCounter_ { 0 };
 
 SeaPlane::SeaPlane(EntityId _id)
@@ -27,19 +29,55 @@ SeaPlane::SeaPlane(EntityId _id)
 	std::string typeName = Game::System<GameObjectTypeRegistry>().GetNameFromType(typeid(SeaPlane));
 	name_				 = std::format("{} ({})", typeName, generateCounter_++);
 
-	waves_.resize(4);
-	waveCount_ = 2;
-	waves_[0].amplitude = 0.01f;
-	waves_[0].length = 0.029f;
-	waves_[0].speed = 0.01f;
-	waves_[0].q_ratio = 0.01f;
-	waves_[0].dir		= {1.0f,0.0f};
+	waves_.resize(8);
+	waveCount_ = 8;
+	waves_[0].amplitude = 81.47f;
+	waves_[0].length = 759.0f;
+	waves_[0].speed = 200.0f;
+	waves_[0].q_ratio = 0.0f;
+	waves_[0].dir		= {1.0f,-1.0f};
 
-	waves_[1].amplitude = 0.02f;
-	waves_[1].length	= 0.028f;
-	waves_[1].speed		= 0.01f;
-	waves_[1].q_ratio	= 0.1f;
-	waves_[1].dir		= { 0.05f, 0.2f };
+	waves_[1].amplitude = 80.2f;
+	waves_[1].length	= 723.0f;
+	waves_[1].speed		= 200.0f;
+	waves_[1].q_ratio	= 0.0f;
+	waves_[1].dir		= { -1.0f, -0.35f };
+
+	waves_[2].amplitude = 11.4f;
+	waves_[2].length	= 306.0f;
+	waves_[2].speed		= 94.82f;
+	waves_[2].q_ratio	= 0.0f;
+	waves_[2].dir		= { -5.4f, -0.91f };
+
+	waves_[3].amplitude = 1.62;
+	waves_[3].length	= 149.1f;
+	waves_[3].speed		= 200.0f;
+	waves_[3].q_ratio	= 0.0f;
+	waves_[3].dir		= { 1.0f, -1.0f };
+
+	waves_[4].amplitude = 27.4;
+	waves_[4].length	= 466.0f;
+	waves_[4].speed		= 200.0f;
+	waves_[4].q_ratio	= 0.0f;
+	waves_[4].dir		= { 1.0f, 0.16f };
+
+	waves_[5].amplitude = 3.7;
+	waves_[5].length	= 188.1f;
+	waves_[5].speed		= 100.0f;
+	waves_[5].q_ratio	= 0.0f;
+	waves_[5].dir		= { -1.0f, -0.66f };
+
+	waves_[6].amplitude = 0.2;
+	waves_[6].length	= 169.1f;
+	waves_[6].speed		= 200.0f;
+	waves_[6].q_ratio	= 0.0f;
+	waves_[6].dir		= { -1.0f, -0.77f };
+
+	waves_[7].amplitude = -0.4;
+	waves_[7].length	= 122.1f;
+	waves_[7].speed		= 200.0f;
+	waves_[7].q_ratio	= 0.0f;
+	waves_[7].dir		= { -1.0f, -0.28f };
 }
 
 SeaPlane::~SeaPlane() {}
@@ -47,6 +85,16 @@ SeaPlane::~SeaPlane() {}
 void SeaPlane::Update()
 {
 	time_ += Time::DeltaTimeF();
+
+	IShader& shader = Game::System<ShaderManager>().GetShader(ShaderType::SEA);
+	SeaUVScrollShader& seaShader = dynamic_cast<SeaUVScrollShader&>(shader);
+	MTImGui::DirectShow(
+		[this,seaShader]()
+		{
+			ImGui::Image((void*)seaShader.noiseSRV_.Get(), ImVec2(128.0f, 128.0f));
+		},
+		"Noise Image",ShowType::EDITOR
+	);
 }
 
 void SeaPlane::SetConstantBuffer()
@@ -56,19 +104,22 @@ void SeaPlane::SetConstantBuffer()
 	MTImGui::DirectShow(
 		[this]()
 		{
+			auto dir = Light::GetDir();
+			ImGui::DragFloat4("dir", dir.f,0.1f);
+			Light::SetDir(dir);
 			for (int i = 0; i < waves_.size(); i++)
 			{
 				ImGui::Text("%d wave", i);
 				ImGui::PushID(i);
-				ImGui::DragFloat("amp", &waves_[i].amplitude, 0.01f);
-				ImGui::DragFloat("len", &waves_[i].length, 0.001f);
+				ImGui::DragFloat("amp", &waves_[i].amplitude, 0.1f);
+				ImGui::DragFloat("len", &waves_[i].length, 1.0f);
 				ImGui::DragFloat("speed", &waves_[i].speed, 0.01f);
 				ImGui::DragFloat("ratio", &waves_[i].q_ratio, 0.01f);
-				ImGui::DragFloat("dir X", &waves_[i].dir.x, 0.01f,0,1);
-				ImGui::DragFloat("dir Y", &waves_[i].dir.y, 0.01f,0,1);
+				ImGui::DragFloat("dir X", &waves_[i].dir.x, 0.01f,-1,1);
+				ImGui::DragFloat("dir Y", &waves_[i].dir.y, 0.01f,-1,1);
 				ImGui::PopID();
 			}
-			ImGui::DragInt("wave count", &waveCount_, 1, 1, 4);
+			ImGui::DragInt("wave count", &waveCount_, 1, 1, 8);
 		},
 		"Time",
 		ShowType::EDITOR

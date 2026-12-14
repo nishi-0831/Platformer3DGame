@@ -18,14 +18,7 @@ namespace mtgb
 			Vector2 dir {1.0f,0.0f};
 			float padding[2];
 		};
-		struct TimeBuffer
-		{
-			float g_time;
-			float g_padding[3];
-			WaveConstantBuffer waves[4];
-			int wave_count;
-			Vector3 g_padding_2;
-		};
+
 		struct ConstantBuffer
 		{
 			Matrix4x4 g_matrixWorldViewProj; // ワールド・ビュー・プロジェクション行列
@@ -47,6 +40,7 @@ namespace mtgb
 		// IShader を介して継承されました
 		void Draw(ID3D11DeviceContext* _pCtx, const Transform& _transform, MeshAsset* _pAsset, int _frame) override;
 
-	  private:
+		ComPtr<ID3D11ShaderResourceView> noiseSRV_;
+		ComPtr<ID3D11SamplerState> noiseSampler_;
 	};
 } // namespace mtgb
