@@ -7,9 +7,9 @@
 #include "FbxModel.h"
 #include "Handlers.h"
 #include "Graphics/ShaderType.h"
-#pragma comment(lib, "LibFbxSDK-MT.lib")
-#pragma comment(lib, "LibXml2-MT.lib")
-#pragma comment(lib, "zlib-MT.lib")
+#pragma comment(lib, "libfbxsdk-md.lib")
+#pragma comment(lib, "libxml2-md.lib")
+#pragma comment(lib, "zlib-md.lib")
 
 namespace mtgb
 {

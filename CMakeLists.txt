@@ -166,10 +166,7 @@ set(ALL_FILES
 add_executable(${PROJECT_NAME} ${ALL_FILES})
 source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR}/mtgb PREFIX "mtgb" FILES ${MTGB_SOURCES})
 source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR}/Source PREFIX "Source" FILES ${CLIENT_SOURCES})
-# プリコンパイル済みヘッダを設定する
-target_precompile_headers(${PROJECT_NAME} PRIVATE
-    "$<$<COMPILE_LANGUAGE:CXX>:${CMAKE_CURRENT_SOURCE_DIR}/mtgb/stdafx.h>"
-)
+
 
 use_props(${PROJECT_NAME} "${CMAKE_CONFIGURATION_TYPES}" "${DEFAULT_CXX_PROPS}")
 set(ROOT_NAMESPACE AirPlaneGame)
@@ -197,10 +194,10 @@ get_property(MSVC_RUNTIME_LIBRARY_DEFAULT TARGET ${PROJECT_NAME} PROPERTY MSVC_R
 if("${CMAKE_VS_PLATFORM_NAME}" STREQUAL "x64")
     string(CONCAT "MSVC_RUNTIME_LIBRARY_STR"
         $<$<CONFIG:Debug>:
-            MultiThreadedDebug
+            MultiThreadedDebugDLL
         >
         $<$<CONFIG:Release>:
-            MultiThreaded
+            MultiThreadedDLL
         >
         $<$<NOT:$<OR:$<CONFIG:Debug>,$<CONFIG:Release>>>:${MSVC_RUNTIME_LIBRARY_DEFAULT}>
     )
@@ -216,11 +213,15 @@ if("${CMAKE_VS_PLATFORM_NAME}" STREQUAL "x64")
         "$ENV{FBX_SDK}/include;"
         "${CMAKE_CURRENT_SOURCE_DIR}/ThirdParty;"
         "${CMAKE_CURRENT_SOURCE_DIR}/ThirdParty/EffekseeLib/install_msvc2022_x64/include/Effekseer;"
+        "${CMAKE_CURRENT_SOURCE_DIR}/ThirdParty/DirectXTex/include;"
         "${CMAKE_CURRENT_SOURCE_DIR}/mtgb"
         "${CMAKE_CURRENT_SOURCE_DIR}/Generated"
     )
 endif()
-
+# プリコンパイル済みヘッダを設定する
+target_precompile_headers(${PROJECT_NAME} PRIVATE
+    "$<$<COMPILE_LANGUAGE:CXX>:${CMAKE_CURRENT_SOURCE_DIR}/mtgb/stdafx.h>"
+)
 ################################################################################
 # Compile definitions
 ################################################################################
@@ -472,11 +473,11 @@ if("${CMAKE_VS_PLATFORM_NAME}" STREQUAL "x64")
     target_link_directories(${PROJECT_NAME} PRIVATE
         # デバッグビルド
         "$<$<CONFIG:Debug>:"
-            "$ENV{FBX_SDK}/lib/x64/debug;"
+            "$ENV{FBX_SDK}/lib/x64/debug;${CMAKE_CURRENT_SOURCE_DIR}/ThirdParty/DirectXTex/lib/debug;"
         ">"
         # リリースビルド
         "$<$<CONFIG:Release>:"
-            "$ENV{FBX_SDK}/lib/x64/release;"
+            "$ENV{FBX_SDK}/lib/x64/release;${CMAKE_CURRENT_SOURCE_DIR}/ThirdParty/DirectXTex/lib/release;"
         ">"
         # どのビルドモードでも共通
         "${CMAKE_CURRENT_SOURCE_DIR}/ThirdParty/EffekseeLib/install_msvc2022_x64/lib"
