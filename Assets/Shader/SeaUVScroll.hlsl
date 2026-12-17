@@ -51,19 +51,6 @@ cbuffer Time : register(b1)
     float3 g_padding_2;
 }
 
-float3 RenderFog(float3 color,float3 worldPos,float3 cameraPos)
-{
-    float dist = distance(cameraPos, worldPos);
-    
-    float fogStart = 1000;
-    float fogEnd = 2000;
-    
-    float fogFactor = saturate((dist - fogStart) / (fogEnd - fogStart));
-    float3 fogColor = float3(1, 0, 0);
-    return lerp(color, fogColor, fogFactor);
-
-}
-
 void CalcGerstnerWave(float2 xz, float time, Wave wave, inout float3 offset, inout float3 tangentX, inout float3 tangentZ)
 {
     // https://developer.nvidia.com/gpugems/gpugems/part-i-natural-effects/chapter-1-effective-water-simulation-physical-models
@@ -82,7 +69,7 @@ void CalcGerstnerWave(float2 xz, float time, Wave wave, inout float3 offset, ino
     float A = wave.amp;
     
     // 険しさ
-    float Q = wave.q_ratio / W * A;
+    float Q = wave.q_ratio / (W * A);
     float t = time;
     float theta = W * dot(D, xz) + phi * t;
     float sinT = sin(theta);
@@ -95,13 +82,13 @@ void CalcGerstnerWave(float2 xz, float time, Wave wave, inout float3 offset, ino
     
     float QWA = Q * W * A;
     float WA = W * A;
-    tangentX.x += -QWA * D.x * D.x * sinT;
+    tangentX.x += QWA * D.x * D.x * sinT;
     tangentX.y += WA * D.x * cosT;
-    tangentX.z += -QWA * D.x * D.y * sinT;
+    tangentX.z += QWA * D.x * D.y * sinT;
 
-    tangentZ.x += -QWA * D.x * D.y * sinT;
+    tangentZ.x += QWA * D.x * D.y * sinT;
     tangentZ.y += WA * D.y * cosT; //
-    tangentZ.z += -QWA * D.y * D.y * sinT;
+    tangentZ.z += QWA * D.y * D.y * sinT;
 }
 
 float3 BlendWaterNormal(
@@ -114,18 +101,16 @@ float3 BlendWaterNormal(
     Texture2D tex
 )
 {
-    float2 uv1 = uv * 6.8 + float2(0.03, 0.02) * time;
-    float2 uv2 = uv * 2.3 + float2(-0.02, 0.04) * time;
+    float2 uv1 = uv * 4.8 + float2(0.25, 0.07) * time;
+    float2 uv2 = uv * 2.3 + float2(-0.2, 0.16) * time;
 
-    //float3 n1 = tex.Sample(g_noise_sampler, uv1).xyz;
     float3 n1 = tex.Sample(g_noise_sampler, uv1).xyz * 2.0 - 1.0;
-    //float3 n2 = tex.Sample(g_noise_sampler, uv2).xyz;
     float3 n2 = tex.Sample(g_noise_sampler, uv2).xyz * 2.0 - 1.0;
     float3 detailNormal = normalize(float3(
         (n1.xy + n2.xy) * normalStrength,
         n1.z * n2.z
     ));
-
+    detailNormal = n1;
     float3 N = normalize(worldNormal);
     float3 T = normalize(worldTangent);
     if (length(T - dot(T,N) * N) < 1e-4f)
@@ -171,22 +156,11 @@ VS_OUT VS(float4 position : POSITION, float4 normal : NORMAL, float2 uv : TEXCOO
     float3 waveNormal = normalize(cross(tangentZ, tangentX));
     if (waveNormal.y < 0.0f)
     {
-       // waveNormal = -waveNormal;
+       waveNormal = -waveNormal;
     }
-    
-    // ノイズのテクスチャから成分を取ってきて、頂点の座標を変形
-    float scrollSpeedX = 0.1f;
-    float scrollSpeedY = 0.0f;
-    float offsetX = g_time * 0.1;
-    float offsetY = g_time * 0;
-    //float3 n1 = BlendWaterNormalVS
-    //(uv + float2(offsetX, offsetY), g_time, normalize(waveNormal), normalize(tangentX), normalize(tangentZ), 1, g_noise_texture);
-    
-    float height = 100;
-    
-    //worldPos.xyz += n1 * 100;
-    outData.binormal.xyz = tangentZ;
-    outData.tangent.xyz = tangentX;
+
+    outData.binormal.xyz = tangentX;
+    outData.tangent.xyz = tangentZ;
     outData.position = mul(worldPos, g_matrixVP);
     outData.normal.xyz = waveNormal;
     outData.worldPos = worldPos.xyz;
@@ -210,12 +184,11 @@ float4 PS(VS_OUT input) : SV_Target
     // 法線
     input.normal = normalize(input.normal);
     
-    float3 noiseNormal = BlendWaterNormal(input.uv, g_time, input.normal.xyz, input.tangent.xyz, input.binormal.xyz, 0.2, g_noise_texture);
+    float3 noiseNormal = BlendWaterNormal(input.uv, g_time, input.normal.xyz, input.tangent.xyz, input.binormal.xyz, 0.5, g_noise_texture);
     
     float3 normalW = noiseNormal;
     
     float4 texColor = float4(0.0f, 0.71f, 0.8f, 1.0f);
-    //float4 texColor = float4(0.02f, 0.14f, 0.24f, 1.0f);
     if (g_hasTexture)
     {
         // 青色にするため、意図的にサンプリングしていない
@@ -244,7 +217,6 @@ float4 PS(VS_OUT input) : SV_Target
     }
 
     float3 color = ambient + diffuse + specular;
-    //color = RenderFog(color, input.worldPos, g_cameraPosition.xyz);
     float alpha = texColor.a * g_diffuseColor.a;
 
     return float4(color, alpha);
