@@ -11,12 +11,12 @@ static void CreateNoiseSRV(ID3D11Device* _pDevice,ID3D11ShaderResourceView** _pp
 	// ノイズの種類を設定
 	noise.SetNoiseType(FastNoiseLite::NoiseType_Perlin);
 	noise.SetFractalType(FastNoiseLite::FractalType_FBm);
-	noise.SetFrequency(0.02f);
+	noise.SetFrequency(0.025f);
 	noise.SetFractalLacunarity(2.0f);
 	noise.SetFractalOctaves(5);
-	noise.SetFractalGain(0.8);
-	UINT width = 128;
-	UINT height = 128;
+	noise.SetFractalGain(0.53);
+	UINT width = 256;
+	UINT height = 256;
 	std::vector<float> noiseData(width * height);
 	int index = 0;
 
@@ -87,6 +87,8 @@ void mtgb::SeaUVScrollShader::Initialize(ID3D11Device* _pDevice)
 	_pDevice->CreateSamplerState(&sampDesc,noiseSampler_.ReleaseAndGetAddressOf());
 
 	CreateNoiseSRV(_pDevice, noiseSRV_.GetAddressOf());
+	normalTexture_ = new Texture2D();
+	normalTexture_->Load(L"Image/NormalMap.png");
 }
 
 void mtgb::SeaUVScrollShader::Draw(
@@ -129,10 +131,12 @@ void mtgb::SeaUVScrollShader::Draw(
 	const CameraSystem& CAMERA { Game::System<CameraSystem>() };
 	
 	// パーリンノイズ設定
-	_pCtx->PSSetSamplers(1, 1, noiseSampler_.GetAddressOf());
-	_pCtx->PSSetShaderResources(1, 1, noiseSRV_.GetAddressOf());
-	_pCtx->VSSetSamplers(1, 1, noiseSampler_.GetAddressOf());
-	_pCtx->VSSetShaderResources(1, 1, noiseSRV_.GetAddressOf());	
+	auto srv = normalTexture_->GetShaderResourceView();
+	auto sampler = normalTexture_->GetSamplerState();
+	_pCtx->PSSetSamplers(1, 1, &sampler);
+	_pCtx->PSSetShaderResources(1, 1, &srv);
+	_pCtx->VSSetSamplers(1, 1, &sampler);
+	_pCtx->VSSetShaderResources(1, 1, &srv);	
 	 
 	// シェーダのコンスタントバッファーに各種データを渡す
 	for (DWORD i = 0; i < _pAsset->materialCount; i++)

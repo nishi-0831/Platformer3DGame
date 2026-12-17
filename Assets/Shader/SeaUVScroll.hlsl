@@ -30,6 +30,7 @@ struct VS_OUT
     float4 eye : NORMAL1;
     float4 binormal : NORMAL2;
     float4 tangent : NORMAL3;
+    float3 worldPos : POSITION;
 };
 
 struct Wave
@@ -50,6 +51,18 @@ cbuffer Time : register(b1)
     float3 g_padding_2;
 }
 
+float3 RenderFog(float3 color,float3 worldPos,float3 cameraPos)
+{
+    float dist = distance(cameraPos, worldPos);
+    
+    float fogStart = 1000;
+    float fogEnd = 2000;
+    
+    float fogFactor = saturate((dist - fogStart) / (fogEnd - fogStart));
+    float3 fogColor = float3(1, 0, 0);
+    return lerp(color, fogColor, fogFactor);
+
+}
 
 void CalcGerstnerWave(float2 xz, float time, Wave wave, inout float3 offset, inout float3 tangentX, inout float3 tangentZ)
 {
@@ -101,56 +114,40 @@ float3 BlendWaterNormal(
     Texture2D tex
 )
 {
-    float2 uv1 = uv * 1.0 + float2(0.03, 0.02) * time;
+    float2 uv1 = uv * 6.8 + float2(0.03, 0.02) * time;
     float2 uv2 = uv * 2.3 + float2(-0.02, 0.04) * time;
 
-    // RNM(eoriented Normal Mapping)
+    //float3 n1 = tex.Sample(g_noise_sampler, uv1).xyz;
     float3 n1 = tex.Sample(g_noise_sampler, uv1).xyz * 2.0 - 1.0;
+    //float3 n2 = tex.Sample(g_noise_sampler, uv2).xyz;
     float3 n2 = tex.Sample(g_noise_sampler, uv2).xyz * 2.0 - 1.0;
     float3 detailNormal = normalize(float3(
         (n1.xy + n2.xy) * normalStrength,
         n1.z * n2.z
     ));
 
+    float3 N = normalize(worldNormal);
+    float3 T = normalize(worldTangent);
+    if (length(T - dot(T,N) * N) < 1e-4f)
+    {
+        float3 upRef = (abs(N.y) < 0.99f) ? float3(0.0f, 1.0f, 0.0f) : float3(1.0f, 0.0f, 0.0f);
+        T = normalize(cross(upRef, N));
+    }
+    else
+    {
+        // グラム・シュミットの直交化
+        T = normalize(T - dot(T, N) * N);
+    }
+    float3 B = normalize(cross(N, T));
     float3x3 TBN = float3x3(
-        normalize(worldTangent),
-        normalize(worldBinormal),
-        normalize(worldNormal)
+        T,
+        B,
+        N
     );
 
     return normalize(mul(detailNormal, TBN));
 }
 
-float3 BlendWaterNormalVS(
-    float2 uv,
-    float time,
-    float3 worldNormal,
-    float3 worldTangent,
-    float3 worldBinormal,
-    float normalStrength,
-    Texture2D tex
-)
-{
-    float2 uv1 = uv * 1.0 + float2(0.03, 0.02) * time;
-    float2 uv2 = uv * 2.3 + float2(-0.02, 0.04) * time;
-
-    // RNM(eoriented Normal Mapping)
-    float3 n1 = tex.SampleLevel(g_noise_sampler, uv1,0).xyz * 2.0 - 1.0;
-    float3 n2 = tex.SampleLevel(g_noise_sampler, uv2,0).xyz * 2.0 - 1.0;
-
-    float3 detailNormal = normalize(float3(
-        (n1.xy + n2.xy) * normalStrength,
-        n1.z * n2.z
-    ));
-
-    float3x3 TBN = float3x3(
-        normalize(worldTangent),
-        normalize(worldBinormal),
-        normalize(worldNormal)
-    );
-
-    return normalize(mul(detailNormal, TBN));
-}
 /*
 * 頂点シェーダ
 */
@@ -174,7 +171,7 @@ VS_OUT VS(float4 position : POSITION, float4 normal : NORMAL, float2 uv : TEXCOO
     float3 waveNormal = normalize(cross(tangentZ, tangentX));
     if (waveNormal.y < 0.0f)
     {
-        waveNormal = -waveNormal;
+       // waveNormal = -waveNormal;
     }
     
     // ノイズのテクスチャから成分を取ってきて、頂点の座標を変形
@@ -182,16 +179,17 @@ VS_OUT VS(float4 position : POSITION, float4 normal : NORMAL, float2 uv : TEXCOO
     float scrollSpeedY = 0.0f;
     float offsetX = g_time * 0.1;
     float offsetY = g_time * 0;
-    float3 n1 = BlendWaterNormalVS
-    (uv + float2(offsetX, offsetY), g_time, normalize(waveNormal), normalize(tangentX), normalize(tangentZ), 1, g_noise_texture);
+    //float3 n1 = BlendWaterNormalVS
+    //(uv + float2(offsetX, offsetY), g_time, normalize(waveNormal), normalize(tangentX), normalize(tangentZ), 1, g_noise_texture);
     
     float height = 100;
-    waveNormal += n1;
-    worldPos.xyz += n1 * 100;
+    
+    //worldPos.xyz += n1 * 100;
     outData.binormal.xyz = tangentZ;
     outData.tangent.xyz = tangentX;
     outData.position = mul(worldPos, g_matrixVP);
     outData.normal.xyz = waveNormal;
+    outData.worldPos = worldPos.xyz;
     // 法線の変形
     // 視線ベクトル
     outData.eye = normalize(g_cameraPosition - worldPos);
@@ -205,31 +203,19 @@ VS_OUT VS(float4 position : POSITION, float4 normal : NORMAL, float2 uv : TEXCOO
 }
 
 float4 PS(VS_OUT input) : SV_Target
-{
-    float scrollSpeedX = 0.05f;
-    float scrollSpeedY = 0.0f;
-       
-    float offsetX = g_time * scrollSpeedX;
-    float offsetY = g_time * scrollSpeedY;
-    
-    float2 scrolledUV = input.uv;
-    scrolledUV.x += offsetX;
-    scrolledUV.y += offsetY;
-    
-    float2 uvN = input.uv + float2(1, 0.0);
+{    
     // 光源方向
     float3 lightDir = normalize(g_lightDir);
     
     // 法線
     input.normal = normalize(input.normal);
-    float3 t = normalize(input.tangent.xyz);
-    float3 b = normalize(input.binormal.xyz);
-    float3 n = normalize(input.normal.xyz);
-    float3x3 tbn = float3x3(t, b, n);
-    float3 noiseNormal = BlendWaterNormal(input.uv, g_time, input.normal.xyz, input.tangent.xyz, input.binormal.xyz, 1.0, g_noise_texture);
+    
+    float3 noiseNormal = BlendWaterNormal(input.uv, g_time, input.normal.xyz, input.tangent.xyz, input.binormal.xyz, 0.2, g_noise_texture);
+    
     float3 normalW = noiseNormal;
-        
-    float4 texColor = float4(0.0f, 0.4f, 1.0f, 1.0f);
+    
+    float4 texColor = float4(0.0f, 0.71f, 0.8f, 1.0f);
+    //float4 texColor = float4(0.02f, 0.14f, 0.24f, 1.0f);
     if (g_hasTexture)
     {
         // 青色にするため、意図的にサンプリングしていない
@@ -252,12 +238,14 @@ float4 PS(VS_OUT input) : SV_Target
         float3 H = normalize(L + V);
         float specularPower = pow(
             saturate(dot(N, H)),
-            max(g_shuniness, 1.0f));
+            max(g_shuniness, 32.0f));
 
         specular = g_speculerColor.rgb * specularPower;
     }
 
     float3 color = ambient + diffuse + specular;
+    //color = RenderFog(color, input.worldPos, g_cameraPosition.xyz);
     float alpha = texColor.a * g_diffuseColor.a;
+
     return float4(color, alpha);
 }

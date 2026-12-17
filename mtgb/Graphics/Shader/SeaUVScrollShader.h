@@ -42,5 +42,6 @@ namespace mtgb
 
 		ComPtr<ID3D11ShaderResourceView> noiseSRV_;
 		ComPtr<ID3D11SamplerState> noiseSampler_;
+		Texture2D* normalTexture_;
 	};
 } // namespace mtgb

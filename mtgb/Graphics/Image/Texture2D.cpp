@@ -33,15 +33,16 @@ void mtgb::Texture2D::Load(const std::wstring& _fileName)
 	massert(SUCCEEDED(hr));
 
 	D3D11_SAMPLER_DESC samDesc {};
-	samDesc.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;
+	//samDesc.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;
+	samDesc.Filter = D3D11_FILTER_ANISOTROPIC;
 
 	// MEMO:座標が0～1を超えたらどうするのか
 	// CLAMPだと0～1に制限
 	// WRAPは繰り返し
 	// MIRRORは反転する 1超えたら0に、0超えたら1に
-	samDesc.AddressU = D3D11_TEXTURE_ADDRESS_WRAP;
-	samDesc.AddressV = D3D11_TEXTURE_ADDRESS_WRAP;
-	samDesc.AddressW = D3D11_TEXTURE_ADDRESS_WRAP;
+	samDesc.AddressU	   = D3D11_TEXTURE_ADDRESS_WRAP;
+	samDesc.AddressV	   = D3D11_TEXTURE_ADDRESS_WRAP;
+	samDesc.AddressW	   = D3D11_TEXTURE_ADDRESS_WRAP;
 	samDesc.ComparisonFunc = D3D11_COMPARISON_NEVER;
 	hr = DirectX11Draw::pDevice_->CreateSamplerState(&samDesc, pSamplerLinear_.GetAddressOf());
 	massert(SUCCEEDED(hr));
