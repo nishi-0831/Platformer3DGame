@@ -51,7 +51,7 @@ cbuffer Time : register(b1)
     float3 g_padding_2;
 }
 
-void CalcGerstnerWave(float2 xz, float time, Wave wave, inout float3 offset, inout float3 tangentX, inout float3 tangentZ)
+void CalcGerstnerWave(float2 xz, float time, Wave wave, inout float3 offset, inout float3 binormal, inout float3 tangent)
 {
     // https://developer.nvidia.com/gpugems/gpugems/part-i-natural-effects/chapter-1-effective-water-simulation-physical-models
     // dir
@@ -82,13 +82,13 @@ void CalcGerstnerWave(float2 xz, float time, Wave wave, inout float3 offset, ino
     
     float QWA = Q * W * A;
     float WA = W * A;
-    tangentX.x += QWA * D.x * D.x * sinT;
-    tangentX.y += WA * D.x * cosT;
-    tangentX.z += QWA * D.x * D.y * sinT;
+    binormal.x += QWA * D.x * D.x * sinT;
+    binormal.y += WA * D.x * cosT;
+    binormal.z += QWA * D.x * D.y * sinT;
 
-    tangentZ.x += QWA * D.x * D.y * sinT;
-    tangentZ.y += WA * D.y * cosT; //
-    tangentZ.z += QWA * D.y * D.y * sinT;
+    tangent.x += QWA * D.x * D.y * sinT;
+    tangent.y += WA * D.y * cosT; //
+    tangent.z += QWA * D.y * D.y * sinT;
 }
 
 float3 BlendWaterNormal(
@@ -101,16 +101,17 @@ float3 BlendWaterNormal(
     Texture2D tex
 )
 {
-    float2 uv1 = uv * 4.8 + float2(0.25, 0.07) * time;
-    float2 uv2 = uv * 2.3 + float2(-0.2, 0.16) * time;
+    float2 uv1 = uv * 8.8 + float2(0.05, 0.07) * time;
+    float2 uv2 = uv * 4.3 + float2(-0.1, 0.08) * time;
 
     float3 n1 = tex.Sample(g_noise_sampler, uv1).xyz * 2.0 - 1.0;
     float3 n2 = tex.Sample(g_noise_sampler, uv2).xyz * 2.0 - 1.0;
+
     float3 detailNormal = normalize(float3(
         (n1.xy + n2.xy) * normalStrength,
-        n1.z * n2.z
+        sqrt(saturate(1.0 - dot(n1.xy, n2.xy)))
     ));
-    detailNormal = n1;
+    
     float3 N = normalize(worldNormal);
     float3 T = normalize(worldTangent);
     if (length(T - dot(T,N) * N) < 1e-4f)
@@ -142,27 +143,29 @@ VS_OUT VS(float4 position : POSITION, float4 normal : NORMAL, float2 uv : TEXCOO
 
     float4 worldPos = mul(position, g_matrixW);
     float3 offset = float3(0, 0, 0);
-    float3 tangentX = float3(1, 0, 0);
-    float3 tangentZ = float3(0, 0, 1);
+    float3 binormal = float3(1, 0, 0);
+    float3 tangent = float3(0, 0, 1);
     
     // 波の合成
     for (int i = 0; i < wave_count; i++)
     { 
-        CalcGerstnerWave(worldPos.xz, g_time, waves[i], offset, tangentX, tangentZ);
+        CalcGerstnerWave(worldPos.xz, g_time, waves[i], offset, binormal, tangent);
     }
+    
     worldPos.xyz += float3(offset.x, offset.y, offset.z);
     
     // 法線計算
-    float3 waveNormal = normalize(cross(tangentZ, tangentX));
+    float3 waveNormal = normalize(cross(tangent, binormal));
     if (waveNormal.y < 0.0f)
     {
        waveNormal = -waveNormal;
     }
 
-    outData.binormal.xyz = tangentX;
-    outData.tangent.xyz = tangentZ;
+    outData.binormal.xyz = binormal;
+    outData.tangent.xyz = tangent;
     outData.position = mul(worldPos, g_matrixVP);
     outData.normal.xyz = waveNormal;
+    outData.normal.w = 1.0;
     outData.worldPos = worldPos.xyz;
     // 法線の変形
     // 視線ベクトル
@@ -171,7 +174,6 @@ VS_OUT VS(float4 position : POSITION, float4 normal : NORMAL, float2 uv : TEXCOO
     // XZ軸のスケールを使用
     // UV座標
     outData.uv = uv;
-    
     
     return outData;
 }
@@ -183,8 +185,9 @@ float4 PS(VS_OUT input) : SV_Target
     
     // 法線
     input.normal = normalize(input.normal);
-    
-    float3 noiseNormal = BlendWaterNormal(input.uv, g_time, input.normal.xyz, input.tangent.xyz, input.binormal.xyz, 0.5, g_noise_texture);
+    input.tangent = normalize(input.tangent);
+    input.binormal = normalize(input.binormal);
+    float3 noiseNormal = BlendWaterNormal(input.uv, g_time, input.normal.xyz, input.tangent.xyz, input.binormal.xyz, 0.25, g_noise_texture);
     
     float3 normalW = noiseNormal;
     
@@ -206,12 +209,12 @@ float4 PS(VS_OUT input) : SV_Target
 
     // Blinn-Phong 鏡面反射
     float3 specular = float3(0.0f, 0.0f, 0.0f);
-    if (NdotL > 0.0f && g_speculerColor.a > 0.0f)
+    if ( g_speculerColor.a > 0.0f)
     {
         float3 H = normalize(L + V);
         float specularPower = pow(
             saturate(dot(N, H)),
-            max(g_shuniness, 32.0f));
+            max(g_shuniness, 16.0f));
 
         specular = g_speculerColor.rgb * specularPower;
     }
